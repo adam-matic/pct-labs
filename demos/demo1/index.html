@@ -15,16 +15,20 @@
   <div id="menulink"></div>
   <h1 class="main-title">DEMO 1: CHOOSE CONTROL</h1>
 
-  <div id="main_frame">
+  <main id="main_frame">
+    <p>
+      <strong>This demonstration shows that you are a control system.</strong> You'll see that you can switch what you're controlling just by mentally deciding—without changing what's visible on screen or how you move the mouse. After recording, we'll use three different correlation methods to detect which variable you were controlling, and then fit a simple control-system model to your behavior.
+    </p>
+
     <p>
       The object below is continually changing in three of its characteristics:</p>
-    <ul stlye="list-style-type:circle">
+    <ul style="list-style-type:circle">
       <li>Position (left/right), </li>
       <li>Shape (wide/thin), and </li>
       <li>Axis Orientation (up/down). </li>
     </ul>
-    <center>
-      <div id="container" style="background-color:#000; width:600px; height:180px;">
+    <div class="simulation-container">
+      <div id="container" class="viz-container-black" style="width:600px; height:180px;">
       </div>
 
       <br>
@@ -36,84 +40,122 @@
       <br>
 
       <br>
-    </center>
+    </div>
 
     <p>
-      The slider control affects all three characteristics simultaneously when you drag the it left or right (try it!). You can use the slider to counteract the changes taking place to any one of the three characteristics. Choose one of the three characteristics and practice using the mouse to keep that characteristic from varying. When you are ready to record a run, click the Start button.</p>
+      The slider control affects all three characteristics simultaneously when you drag it left or right (try it!). You can use the slider to counteract the changes taking place to any one of the three characteristics. Choose one of the three characteristics and practice using the mouse to keep that characteristic from varying. When you are ready to record a run, click the Start button.</p>
+
+    <p>
+      <strong>Important:</strong> When you switch which characteristic to control, notice that nothing changes except your internal decision about what to keep constant. The object looks the same, and your mouse movements will follow a similar random pattern—but the <em>effect</em> of your movements will be different.
+    </p>
+
     <p>
       Data recording begins after a brief delay, intended to give you time to begin controlling. When recording begins, the color of the sphere changes from red to green.
     </p>
-    <br>
 
-    <center>
-      <h2>Analysis</h2>
-    </center>
-    <br>
-    <br>
-    <p style="font-size:12px; text-align:right">
-      <center>
-        <svg id="Plot1" style="width:500px; height:100px;"></svg>
-      </center>
+    <h3>Analysis</h3>
+
+    <p>
+      Look at the plots below: The controlled variable (black line) should be nearly flat, showing you successfully kept it constant, while your mouse movements (green) and disturbance (red) should mirror each other inversely. The uncontrolled variables show much larger variations because they are accidental side-effects of your control actions.
+    </p>
+
+    <div class="simulation-container">
+      <svg id="Plot1" style="width:500px; height:100px;"></svg>
       <br>Correlations:
       <br>position vs disturbance1: <span id="r-pos-ds1">....</span>
       <br>mouse vs disturbance1: <span id="r-mouse-ds1">....</span>
       <br>mouse vs position: <span id="r-mouse-pos">....</span>
       <br>
       <br>
-      <br>
-      <center>
-        <svg id="Plot2" style="width:500px; height:100px;"></svg>
-      </center>
+
+      <svg id="Plot2" style="width:500px; height:100px;"></svg>
       <br>Correlations:
       <br>shape vs disturbance2: <span id="r-shape-ds2">....</span>
       <br>mouse vs disturbance2: <span id="r-mouse-ds2">....</span>
       <br>mouse vs shape: <span id="r-mouse-shape">....</span>
       <br>
       <br>
-      <br>
-      <center>
-        <svg id="Plot3" style="width:500px; height:100px;"></svg>
-      </center>
+
+      <svg id="Plot3" style="width:500px; height:100px;"></svg>
       <br>Correlations:
       <br>orientation vs disturbance3: <span id="r-orient-ds3">....</span>
       <br>mouse vs disturbance3: <span id="r-mouse-ds3">....</span>
       <br>mouse vs orientation: <span id="r-mouse-orient">....</span>
       <br>
       <br>
-    </p>
+    </div>
+
     <p>You were controlling: <span id="controlled-var">...</span>.</p>
-    <br>
-    <br>
-    <center>
-      <h2> Model fitting
-    </h2></center>
-    <br>
+
+    <h4>Understanding the Correlations</h4>
     <p>
-      Select the variable you want to fit using data from previous run (selected automaticaly after the run).
+      For the controlled variable, you should see:
+    </p>
+    <ul>
+      <li><strong>Mouse vs disturbance:</strong> near -1.0 (you oppose the disturbance)</li>
+      <li><strong>Controlled variable vs disturbance:</strong> near 0 (disturbance has minimal effect)</li>
+      <li><strong>Mouse vs controlled variable:</strong> LOWEST of the three (paradoxically!)</li>
+    </ul>
+    <p>
+      The third point is counterintuitive but crucial: <strong>your actions correlate LEAST with what you're intentionally controlling</strong>, because you're keeping it constant. Your actions correlate MORE with the uncontrolled variables—these are accidental side-effects, not intentions. This solves a classic philosophical problem: how to distinguish intentional actions from side-effects. High correlations between actions and effects do NOT indicate intentionality!
+    </p>
+
+    <h3>Model fitting</h3>
+
+    <p>
+      Now we'll fit a simple control-system model to your behavior. The model is a negative feedback control system that compares a <strong>reference signal (r)</strong> to what it perceives, generating an error signal. The system outputs actions proportional to this error, scaled by the <strong>output gain (Ko)</strong>. This is the basic building block of Perceptual Control Theory (PCT).
+    </p>
+
+    <p>
+      <strong>Model parameters:</strong>
+    </p>
+    <ul>
+      <li><strong>r (reference signal)</strong> = the target value you were trying to maintain</li>
+      <li><strong>Ko (output gain)</strong> = how vigorously you responded to errors (how sensitive your control was)</li>
+    </ul>
+
+    <p>
+      Select the variable you want to fit using data from previous run (selected automatically after the run):
       <br>
       <input type="radio" name="fitting" id="fit-position">Position
       <input type="radio" name="fitting" id="fit-shape">Shape
       <input type="radio" name="fitting" id="fit-orient">Orientation
     </p>
     <p>
-      Try dragging the model's gain (Ko) and reference (r) values to reduce the RMS difference and note how this changes the model mouse's curve and the curve displaying the error between the model's prediction and your actual movements of the mouse.
+      Try dragging the model's <strong>Ko</strong> and <strong>r</strong> values to reduce the RMS difference. Note how this changes the model mouse's curve (brown) and makes it match your actual mouse movements (green). The gray line shows the difference between the model and your behavior—smaller is better!
     </p>
 
-    <center>
+    <div class="simulation-container">
       <svg style="width:200px; height:50px;" id="model-adjust"></svg>
 
       <p style='font-size:12px; text-align:left;'> RMS difference: <span id="model-rms-difference"></span></p>
 
       <svg id="model-plot" style="width:500px; height:100px;"></svg>
+    </div>
 
-    </center>
-  </div>
+    <h3>Key Takeaways</h3>
+    <p>
+      This demonstration reveals several profound insights about control systems:
+    </p>
+    <ul>
+      <li><strong>You are a control system</strong>—you control perceptions, not behaviors. Your movements are whatever they need to be to keep your perception matching your reference.</li>
+      <li><strong>Control is a mental choice</strong>—switching what you control requires only an internal decision, not a change in stimulus or response patterns.</li>
+      <li><strong>Intentionality is revealed by resistance to disturbances</strong>—the controlled variable shows minimal correlation with disturbances, while side-effects show high correlations.</li>
+      <li><strong>Actions correlate least with intentions</strong>—your movements correlate most highly with uncontrolled (unintentional) effects, not with what you're trying to control.</li>
+      <li><strong>Simple models can capture complex behavior</strong>—a negative feedback control system with just two parameters (reference and gain) can accurately reproduce your behavior.</li>
+    </ul>
+    <p>
+      These findings challenge stimulus-response theories of behavior and demonstrate that organisms are fundamentally control systems that act on their environment to keep their perceptions matching internal reference signals.
+    </p>
+
+  </main>
 </body>
-<script src="/js/snap.svg.js"></script>
-<script src="/js/stat.js"></script>
-<script src="/js/lib.js"></script>
-<script src="/js/three.js"></script>
-<script src="/js/Detector.js"></script>
+<script src="../../js/snap.svg.js"></script>
+<script src="../../js/stat.js"></script>
+<script src="../../js/lib.js"></script>
+<script src="../../js/three.js"></script>
+<script src="../../js/Detector.js"></script>
 <script src="demo1.js"></script>
+<script src="../../common/responsive-svg.js"></script>
 
 </html>

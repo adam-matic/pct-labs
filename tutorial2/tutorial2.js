@@ -63,6 +63,27 @@ function parameter(snap_scr, opts) {
     cursor: 'col-resize'
   });
 
+  // Add background rect for visual indicator
+  var bg = snap_scr.rect(p.x + 75 - 30, p.y + 5, 35, 16, 3).attr({
+    fill: '#e3f2fd',
+    stroke: 'none'
+  });
+  bg.insertBefore(t); // Place behind text
+
+  // Hover/touch feedback
+  t.node.addEventListener('mouseenter', function() {
+    bg.attr({fill: '#bbdefb'});
+  });
+  t.node.addEventListener('mouseleave', function() {
+    bg.attr({fill: '#e3f2fd'});
+  });
+  bg.node.addEventListener('mouseenter', function() {
+    bg.attr({fill: '#bbdefb'});
+  });
+  bg.node.addEventListener('mouseleave', function() {
+    bg.attr({fill: '#e3f2fd'});
+  });
+
   function sq(x) {
     return Math.sign(x) * Math.floor(0.01 * x * x) * p.step;
   }
@@ -79,6 +100,31 @@ function parameter(snap_scr, opts) {
   }
 
   t.drag(move, start_move);
+
+  // Add touch support for mobile
+  var touchStartX, touchStartY;
+  t.node.addEventListener('touchstart', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    var touch = e.touches[0];
+    touchStartX = touch.clientX;
+    touchStartY = touch.clientY;
+    bg.attr({fill: '#bbdefb'}); // Visual feedback
+    start_move();
+  }, {passive: false});
+
+  t.node.addEventListener('touchmove', function(e) {
+    e.preventDefault();
+    var touch = e.touches[0];
+    var dx = touch.clientX - touchStartX;
+    var dy = touch.clientY - touchStartY;
+    move(dx, dy);
+  }, {passive: false});
+
+  t.node.addEventListener('touchend', function(e) {
+    e.preventDefault();
+    bg.attr({fill: '#e3f2fd'}); // Reset visual feedback
+  }, {passive: false});
 
   return p;
 }
@@ -355,7 +401,7 @@ function Demo(params) {
   cursor_screen.attr("cursor", "crosshair");
   cursor_screen.mousemove(function (ev, x, y) {
     handle.value = -200 + x - this.node.getBoundingClientRect().left;
-    if (!demo.running) demo.recalc()
+    if (!demo.running && demo.recalc) demo.recalc()
   });
 
 
@@ -364,9 +410,8 @@ function Demo(params) {
   handle.setAttribute('step', 1);
   handle.value = 0;
   handle.oninput = function () {
-    if (!demo.running) demo.recalc();
+    if (!demo.running && demo.recalc) demo.recalc();
   };
-  handle.oninput();
 
 
   cursor = cursor_screen.rect(199, 20, 1, 30);
@@ -387,7 +432,7 @@ function Demo(params) {
   }
 
   function animate() {
-    if (demo.running) {
+    if (demo.running && demo.recalc) {
       demo.update_disturbance();
       demo.recalc();
       plot.update({
@@ -864,6 +909,27 @@ function eq_parameter(snap_scr, opts) {
 
   p.number = snap_scr.text(p.x + 20, p.y + 20, p.value.toFixed(2)).attr(o);
 
+  // Add background rect for visual indicator
+  var bg = snap_scr.rect(p.x + 20 - 30, p.y + 7, 35, 16, 3).attr({
+    fill: '#e3f2fd',
+    stroke: 'none'
+  });
+  bg.insertBefore(p.number); // Place behind text
+
+  // Hover/touch feedback
+  p.number.node.addEventListener('mouseenter', function() {
+    bg.attr({fill: '#bbdefb'});
+  });
+  p.number.node.addEventListener('mouseleave', function() {
+    bg.attr({fill: '#e3f2fd'});
+  });
+  bg.node.addEventListener('mouseenter', function() {
+    bg.attr({fill: '#bbdefb'});
+  });
+  bg.node.addEventListener('mouseleave', function() {
+    bg.attr({fill: '#e3f2fd'});
+  });
+
   function lim(num) {
     return num > p.max ? p.max :
       (num < p.min) ? p.min : num;
@@ -896,6 +962,30 @@ function eq_parameter(snap_scr, opts) {
 
   p.number.drag(move, start_move);
 
+  // Add touch support for mobile
+  var touchStartX, touchStartY;
+  p.number.node.addEventListener('touchstart', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    var touch = e.touches[0];
+    touchStartX = touch.clientX;
+    touchStartY = touch.clientY;
+    bg.attr({fill: '#bbdefb'}); // Visual feedback
+    start_move();
+  }, {passive: false});
+
+  p.number.node.addEventListener('touchmove', function(e) {
+    e.preventDefault();
+    var touch = e.touches[0];
+    var dx = touch.clientX - touchStartX;
+    var dy = touch.clientY - touchStartY;
+    move(dx, dy);
+  }, {passive: false});
+
+  p.number.node.addEventListener('touchend', function(e) {
+    e.preventDefault();
+    bg.attr({fill: '#e3f2fd'}); // Reset visual feedback
+  }, {passive: false});
 
   return p;
 }

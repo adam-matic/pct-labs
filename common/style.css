@@ -1,10 +1,79 @@
+/* CSS Variables for Light/Dark Mode */
+:root {
+  /* Light mode colors (default) */
+  --bg-primary: #eee;
+  --bg-secondary: #fff;
+  --bg-tertiary: #f4f4f4;
+  --bg-svg: #ddd;
+  --bg-menu: #333;
+  --bg-card: #fff;
+
+  --text-primary: #333;
+  --text-secondary: #555;
+  --text-tertiary: #666;
+  --text-light: #fff;
+
+  --border-color: #e0e0e0;
+  --border-hover: #007bff;
+
+  --link-color: #007bff;
+  --link-hover: #0056b3;
+
+  --button-bg: #007bff;
+  --button-hover: #0056b3;
+
+  --plot-axis: gray;
+  --plot-text: #000;
+
+  --interact-bg: #e3f2fd;
+  --interact-hover: #bbdefb;
+}
+
+/* Dark mode colors */
+body.dark-mode {
+  --bg-primary: #1a1a1a;
+  --bg-secondary: #2d2d2d;
+  --bg-tertiary: #252525;
+  --bg-svg: #3a3a3a;
+  --bg-menu: #0d0d0d;
+  --bg-card: #2d2d2d;
+
+  --text-primary: #e0e0e0;
+  --text-secondary: #c0c0c0;
+  --text-tertiary: #a0a0a0;
+  --text-light: #f5f5f5;
+
+  --border-color: #4a4a4a;
+  --border-hover: #5b9dd9;
+
+  --link-color: #5b9dd9;
+  --link-hover: #7bb3e3;
+
+  --button-bg: #5b9dd9;
+  --button-hover: #4a8cc8;
+
+  --plot-axis: #888;
+  --plot-text: #e0e0e0;
+
+  --interact-bg: #1e3a5f;
+  --interact-hover: #2a4a6f;
+}
+
+/* Prevent horizontal scrolling on mobile */
+html, body {
+  overflow-x: hidden;
+  width: 100%;
+  max-width: 100vw;
+}
+
 body {
-  background-color: #eee;
+  background-color: var(--bg-primary);
   margin: 0;
   padding: 0;
   font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; /* Modern sans-serif font stack */
   line-height: 1.6;
-  color: #333;
+  color: var(--text-primary);
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 #menulink {
@@ -16,8 +85,9 @@ body {
 /* New menu styling */
 #main-menu-div {
   margin-top: 0;
-  background-color: #333;
+  background-color: var(--bg-menu);
   position: relative;
+  transition: background-color 0.3s ease;
 }
 
 #menu-toggle {
@@ -41,9 +111,10 @@ body {
   margin: 0;
   padding: 0;
   overflow: hidden;
-  background-color: #333;
+  background-color: var(--bg-menu);
   display: flex; /* Use flexbox for horizontal layout */
   justify-content: center;
+  transition: background-color 0.3s ease;
 }
 
 #drop-nav a {
@@ -71,7 +142,7 @@ body {
     position: absolute;
     top: 50px; /* Below the hamburger */
     left: 0;
-    background-color: #333;
+    background-color: var(--bg-menu);
   }
 
   #menu-toggle:checked + .hamburger + #drop-nav {
@@ -87,7 +158,7 @@ body {
 .main-title {
   text-align: center;
   font-family: 'Helvetica Neue', Arial, sans-serif; /* Modern sans-serif font */
-  color: #333;
+  color: var(--text-primary);
   margin-top: 20px;
   margin-bottom: 10px;
   font-size: 1.8em;
@@ -96,7 +167,7 @@ body {
 .subtitle {
   text-align: center;
   font-family: 'Helvetica Neue', Arial, sans-serif;
-  color: #555;
+  color: var(--text-secondary);
   margin-bottom: 30px;
   font-size: 1.5em;
 }
@@ -104,7 +175,7 @@ body {
 .attribution {
   text-align: center;
   font-family: 'Helvetica Neue', Arial, sans-serif;
-  color: #666;
+  color: var(--text-tertiary);
   font-size: 0.9em;
   margin-top: -15px;
   margin-bottom: 30px;
@@ -122,11 +193,13 @@ p {
 }
 
 a {
-  color: #007bff;
+  color: var(--link-color);
   text-decoration: none;
+  transition: color 0.2s ease;
 }
 
 a:hover {
+  color: var(--link-hover);
   text-decoration: underline;
 }
 
@@ -209,18 +282,19 @@ input[type="range"]::-webkit-slider-runnable-track {
 }
 
 input[type="button"] {
-  background-color: #007bff;
-  color: white;
+  background-color: var(--button-bg);
+  color: var(--text-light);
   padding: 10px 20px;
   border: none;
   border-radius: 5px;
   cursor: pointer;
   font-size: 1em;
   margin: 5px;
+  transition: background-color 0.2s ease;
 }
 
 input[type="button"]:hover {
-  background-color: #0056b3;
+  background-color: var(--button-hover);
 }
 
 input[type="radio"] {
@@ -323,10 +397,11 @@ input[type="text"] {
 #code {
   font-family: 'Courier New', Courier, monospace; /* Monospace for code */
   line-height: 1.4;
-  background-color: #f4f4f4;
+  background-color: var(--bg-tertiary);
   padding: 10px;
   border-radius: 4px;
   overflow-x: auto;
+  transition: background-color 0.3s ease;
 }
 
 /* Hero section */
@@ -339,7 +414,7 @@ input[type="text"] {
 
 .hero-tagline {
   font-size: 1.2em;
-  color: #555;
+  color: var(--text-secondary);
   margin-top: 10px;
   line-height: 1.6;
 }
@@ -353,10 +428,10 @@ input[type="text"] {
 
 .section-title {
   font-size: 2em;
-  color: #333;
+  color: var(--text-primary);
   text-align: center;
   margin-bottom: 30px;
-  border-bottom: 3px solid #007bff;
+  border-bottom: 3px solid var(--link-color);
   padding-bottom: 10px;
 }
 
@@ -370,7 +445,7 @@ input[type="text"] {
 
 /* Individual card */
 .card {
-  background: white;
+  background: var(--bg-card);
   border-radius: 8px;
   padding: 25px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
@@ -379,29 +454,29 @@ input[type="text"] {
   flex-direction: column;
   text-decoration: none;
   color: inherit;
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--border-color);
 }
 
 .card:hover {
   transform: translateY(-5px);
   box-shadow: 0 4px 16px rgba(0, 123, 255, 0.2);
-  border-color: #007bff;
+  border-color: var(--border-hover);
   text-decoration: none;
 }
 
 .card-title {
   font-size: 1.4em;
-  color: #007bff;
+  color: var(--link-color);
   margin-bottom: 12px;
   font-weight: 600;
 }
 
 .card:hover .card-title {
-  color: #0056b3;
+  color: var(--link-hover);
 }
 
 .card-description {
-  color: #666;
+  color: var(--text-tertiary);
   line-height: 1.6;
   flex-grow: 1;
   font-size: 0.95em;
@@ -409,7 +484,7 @@ input[type="text"] {
 
 .card-arrow {
   margin-top: 15px;
-  color: #007bff;
+  color: var(--link-color);
   font-weight: bold;
   align-self: flex-end;
 }
@@ -419,13 +494,14 @@ input[type="text"] {
   max-width: 900px;
   margin: 60px auto;
   padding: 30px;
-  background: white;
+  background: var(--bg-secondary);
   border-radius: 8px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  transition: background-color 0.3s ease;
 }
 
 .about-section h3 {
-  color: #333;
+  color: var(--text-primary);
   margin-top: 1.5em;
   margin-bottom: 0.8em;
 }
@@ -460,4 +536,93 @@ input[type="text"] {
   .cards-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+}
+
+/* SVG backgrounds for simulations */
+.svg-bg {
+  background-color: var(--bg-svg);
+  transition: background-color 0.3s ease;
+}
+
+/* Container for 3D visualizations - stays black in both modes */
+.viz-container-black {
+  background-color: #000;
+}
+
+/* Dark mode toggle button */
+#dark-mode-toggle {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 20px;
+  cursor: pointer;
+  padding: 14px 16px;
+  transition: background-color 0.2s ease;
+  display: inline-block;
+}
+
+#dark-mode-toggle:hover {
+  background-color: #622;
+}
+
+/* Position toggle button in navigation */
+@media (max-width: 767px) {
+  #dark-mode-toggle {
+    position: absolute;
+    right: 50px;
+    top: 5px;
+    padding: 10px;
+  }
+}
+
+@media (min-width: 768px) {
+  #dark-mode-toggle {
+    margin-left: auto;
+  }
+}
+
+/* Dark mode SVG elements - make lines, arrows, and strokes white */
+/* Target all SVG elements and override black/default strokes to white */
+body.dark-mode svg line,
+body.dark-mode svg polyline,
+body.dark-mode svg circle,
+body.dark-mode svg rect[fill="none"],
+body.dark-mode svg path {
+  stroke: white !important;
+}
+
+/* Make SVG text white in dark mode */
+body.dark-mode svg text {
+  fill: white !important;
+}
+
+/* Preserve colored elements (signal lines in plots) */
+body.dark-mode svg line[stroke="orange"],
+body.dark-mode svg line[stroke="purple"],
+body.dark-mode svg line[stroke="blue"],
+body.dark-mode svg line[stroke="red"],
+body.dark-mode svg line[stroke="green"],
+body.dark-mode svg line[stroke="cyan"],
+body.dark-mode svg line[stroke="magenta"],
+body.dark-mode svg line[stroke="yellow"],
+body.dark-mode svg path[stroke="orange"],
+body.dark-mode svg path[stroke="purple"],
+body.dark-mode svg path[stroke="blue"],
+body.dark-mode svg path[stroke="red"],
+body.dark-mode svg path[stroke="green"],
+body.dark-mode svg path[stroke="cyan"],
+body.dark-mode svg path[stroke="magenta"],
+body.dark-mode svg path[stroke="yellow"],
+body.dark-mode svg text[fill="orange"],
+body.dark-mode svg text[fill="purple"],
+body.dark-mode svg text[fill="blue"],
+body.dark-mode svg text[fill="red"],
+body.dark-mode svg text[fill="green"],
+body.dark-mode svg text[stroke="orange"],
+body.dark-mode svg text[stroke="purple"],
+body.dark-mode svg text[stroke="blue"],
+body.dark-mode svg text[stroke="red"],
+body.dark-mode svg text[stroke="green"] {
+  stroke: attr(stroke) !important;
+  fill: attr(fill) !important;
 }

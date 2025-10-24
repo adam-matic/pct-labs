@@ -272,12 +272,17 @@
     function draw_axes() {
       var s, i, lbls;
 
+      // Get CSS variable colors for dark mode support
+      var axisColor = getComputedStyle(document.documentElement).getPropertyValue('--plot-axis').trim() || 'gray';
+      var textColor = getComputedStyle(document.documentElement).getPropertyValue('--plot-text').trim() || '#000';
+
       i = 0;
-      plot.line(20, 50, 420, 50).attr('stroke', 'gray');
-      plot.line(20, 0, 20, 100).attr('stroke', 'gray');
+      plot.line(20, 50, 420, 50).attr('stroke', axisColor);
+      plot.line(20, 0, 20, 100).attr('stroke', axisColor);
 
       lbls = {
-        'font-size': 9
+        'font-size': 9,
+        'fill': textColor
       };
 
       plot.text(410, 62, "t").attr(lbls);
@@ -399,6 +404,31 @@ Snap.plugin(function (Snap, Element, Paper, global) {
       'font-size': p["font-size"]
     });
 
+    // Get CSS variable colors for dark mode support
+    var interactBg = getComputedStyle(document.documentElement).getPropertyValue('--interact-bg').trim() || '#e3f2fd';
+    var interactHover = getComputedStyle(document.documentElement).getPropertyValue('--interact-hover').trim() || '#bbdefb';
+
+    // Add background rect for visual indicator
+    var bg = this.rect(p.x - 30, p.y - p["font-size"] + 2, 35, p["font-size"] + 4, 3).attr({
+      fill: interactBg,
+      stroke: 'none'
+    });
+    bg.insertBefore(p.number); // Place behind text
+
+    // Hover/touch feedback
+    p.number.node.addEventListener('mouseenter', function() {
+      bg.attr({fill: interactHover});
+    });
+    p.number.node.addEventListener('mouseleave', function() {
+      bg.attr({fill: interactBg});
+    });
+    bg.node.addEventListener('mouseenter', function() {
+      bg.attr({fill: interactHover});
+    });
+    bg.node.addEventListener('mouseleave', function() {
+      bg.attr({fill: interactBg});
+    });
+
     function lim(num) {
       return num > p.max ? p.max :
         (num < p.min) ? p.min : num;
@@ -429,6 +459,31 @@ Snap.plugin(function (Snap, Element, Paper, global) {
 
 
     p.number.drag(move, start_move);
+
+    // Add touch support for mobile
+    var touchStartX, touchStartY;
+    p.number.node.addEventListener('touchstart', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var touch = e.touches[0];
+      touchStartX = touch.clientX;
+      touchStartY = touch.clientY;
+      bg.attr({fill: interactHover}); // Visual feedback
+      p.prev_value = p.value;
+    }, {passive: false});
+
+    p.number.node.addEventListener('touchmove', function(e) {
+      e.preventDefault();
+      var touch = e.touches[0];
+      var dx = touch.clientX - touchStartX;
+      var dy = touch.clientY - touchStartY;
+      move(dx, dy);
+    }, {passive: false});
+
+    p.number.node.addEventListener('touchend', function(e) {
+      e.preventDefault();
+      bg.attr({fill: interactBg}); // Reset visual feedback
+    }, {passive: false});
 
     p.update = function (new_value) {
       p.value = lim(new_value);
