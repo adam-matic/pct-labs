@@ -1,0 +1,333 @@
+/**
+ * E. Coli Demo - Mobile-First Responsive Styles
+ */
+
+/* ===== DEMO CONTAINER ===== */
+.demo-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 10px;
+}
+
+/* ===== CANVAS ===== */
+#ecoli-canvas {
+  display: block;
+  width: 100%;
+  max-width: 600px;
+  height: auto;
+  margin: 20px auto;
+  border: 2px solid #333;
+  border-radius: 8px;
+  background-color: #ffffff;
+  touch-action: none; /* Prevent default touch behaviors */
+  cursor: crosshair;
+}
+
+/* ===== CONTROLS CONTAINER ===== */
+#controls-container {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 10px;
+}
+
+/* ===== TUMBLE BUTTON ===== */
+.tumble-button {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  height: 60px;
+  margin: 20px auto;
+  font-size: 24px;
+  font-weight: bold;
+  color: #ffffff;
+  background: linear-gradient(135deg, #ff4444 0%, #cc0000 100%);
+  border: 3px solid #990000;
+  border-radius: 12px;
+  cursor: pointer;
+  touch-action: manipulation; /* Prevent double-tap zoom */
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+}
+
+.tumble-button:hover {
+  background: linear-gradient(135deg, #ff6666 0%, #ee0000 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 8px rgba(0, 0, 0, 0.3);
+}
+
+.tumble-button:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* ===== MODE SELECTOR ===== */
+.mode-selector {
+  background-color: #f5f5f5;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 15px;
+  margin: 20px 0;
+}
+
+.mode-selector h3 {
+  margin-top: 0;
+  margin-bottom: 15px;
+  font-size: 18px;
+  color: #333;
+}
+
+.radio-label {
+  display: block;
+  padding: 12px 10px;
+  margin: 8px 0;
+  background-color: #ffffff;
+  border: 2px solid #ddd;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 16px;
+  user-select: none;
+}
+
+.radio-label:hover {
+  border-color: #ff4444;
+  background-color: #fff5f5;
+}
+
+.radio-label input[type="radio"] {
+  margin-right: 10px;
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.radio-label input[type="radio"]:checked + span,
+.radio-label:has(input[type="radio"]:checked) {
+  border-color: #ff0000;
+  background-color: #ffe5e5;
+  font-weight: bold;
+}
+
+/* ===== CONTROL BUTTONS ===== */
+.control-buttons {
+  display: flex;
+  gap: 10px;
+  margin: 20px 0;
+  flex-wrap: wrap;
+}
+
+.control-btn {
+  flex: 1;
+  min-width: 120px;
+  height: 50px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  background-color: #ffffff;
+  border: 2px solid #333;
+  border-radius: 8px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: all 0.2s ease;
+}
+
+.control-btn:hover {
+  background-color: #f0f0f0;
+  transform: translateY(-1px);
+}
+
+.control-btn:active {
+  transform: translateY(0);
+  background-color: #e0e0e0;
+}
+
+/* ===== STATISTICS DISPLAY ===== */
+.stats-display {
+  background-color: #f9f9f9;
+  border: 2px solid #333;
+  border-radius: 8px;
+  padding: 20px;
+  margin: 20px 0;
+}
+
+.stats-display h3 {
+  margin-top: 0;
+  margin-bottom: 15px;
+  font-size: 18px;
+  color: #333;
+  text-align: center;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid #ddd;
+  font-size: 16px;
+}
+
+.stat-row:last-child {
+  border-bottom: none;
+}
+
+.stat-label {
+  font-weight: 600;
+  color: #555;
+}
+
+.stat-value {
+  font-size: 20px;
+  font-weight: bold;
+  color: #ff0000;
+  min-width: 80px;
+  text-align: right;
+}
+
+/* ===== INSTRUCTIONS (COLLAPSIBLE) ===== */
+.instructions {
+  margin: 20px 0;
+  border: 2px solid #333;
+  border-radius: 8px;
+  background-color: #fffef5;
+}
+
+.instructions summary {
+  padding: 15px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  user-select: none;
+  list-style: none;
+  background-color: #f5f5f5;
+  border-radius: 6px;
+}
+
+.instructions summary::-webkit-details-marker {
+  display: none;
+}
+
+.instructions summary:hover {
+  background-color: #ebebeb;
+}
+
+.instructions-content {
+  padding: 20px;
+  line-height: 1.6;
+}
+
+.instructions-content p {
+  margin: 12px 0;
+}
+
+.instructions-content strong {
+  color: #ff0000;
+}
+
+/* ===== TABLET LAYOUT (768px+) ===== */
+@media (min-width: 768px) {
+  .demo-container {
+    padding: 20px;
+  }
+
+  #ecoli-canvas {
+    margin: 30px auto;
+  }
+
+  .tumble-button {
+    height: 70px;
+    font-size: 28px;
+  }
+
+  .mode-selector h3,
+  .stats-display h3 {
+    font-size: 20px;
+  }
+
+  .radio-label {
+    font-size: 17px;
+    padding: 14px 12px;
+  }
+
+  .stat-row {
+    font-size: 17px;
+  }
+
+  .stat-value {
+    font-size: 22px;
+  }
+
+  .control-btn {
+    font-size: 17px;
+    height: 55px;
+  }
+}
+
+/* ===== DESKTOP LAYOUT (1024px+) ===== */
+@media (min-width: 1024px) {
+  .demo-container {
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    gap: 30px;
+    max-width: 1200px;
+    align-items: start;
+  }
+
+  #ecoli-canvas {
+    grid-column: 1;
+    margin: 0;
+  }
+
+  #controls-container {
+    grid-column: 2;
+    margin: 0;
+    padding: 0;
+  }
+
+  .tumble-button {
+    margin: 0 0 20px 0;
+  }
+}
+
+/* ===== WIDE DESKTOP (1200px+) ===== */
+@media (min-width: 1200px) {
+  .demo-container {
+    grid-template-columns: 1fr 450px;
+    gap: 40px;
+  }
+
+  #controls-container {
+    max-width: none;
+  }
+}
+
+/* ===== ACCESSIBILITY ===== */
+@media (prefers-reduced-motion: reduce) {
+  .tumble-button,
+  .control-btn,
+  .radio-label {
+    transition: none;
+  }
+}
+
+/* Focus styles for keyboard navigation */
+.tumble-button:focus,
+.control-btn:focus,
+.radio-label:focus-within {
+  outline: 3px solid #ff4444;
+  outline-offset: 2px;
+}
+
+/* ===== PRINT STYLES ===== */
+@media print {
+  .tumble-button,
+  .control-buttons,
+  .mode-selector {
+    display: none;
+  }
+
+  #ecoli-canvas {
+    border: 1px solid #000;
+  }
+}

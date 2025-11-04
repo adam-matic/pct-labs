@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <link rel="stylesheet" type="text/css" href="../../common/style.css">
+  <link rel="stylesheet" type="text/css" href="style.css">
+  <script src="../../common/menu.js"></script>
+
+  <title>E. Coli: Random Walk Reorganization</title>
+
+  <!-- Eruda Console for Mobile Debugging -->
+  <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
+  <script>eruda.init();</script>
+</head>
+
+<body>
+  <center>
+    <div id="menulink"></div>
+  </center>
+  <h1 class="main-title">E. Coli: Random Walk Reorganization</h1>
+
+  <div id="main_frame">
+    <p>
+      This demonstration explores one of the most profound questions in learning theory: <strong>How do organisms learn to control things that have never existed before in evolutionary history?</strong> How did you learn to ride a bicycle, operate a smartphone, or play a video game when your genes couldn't possibly contain instructions for these skills?
+    </p>
+
+    <h2>The Problem: Learning the Arbitrary</h2>
+    <p>
+      In the 1950s, B.F. Skinner demonstrated "shaping"—training pigeons to walk in figure-eight patterns by selectively rewarding moves closer to the desired behavior. But this raised a baffling question: <strong>How could a pigeon discover what arbitrary pattern of behavior would produce food?</strong> And more fundamentally, how could Skinner himself know what to reward without already knowing the final result?
+    </p>
+    <p>
+      Traditional "reinforcement" theory assumed that rewards somehow strengthen behavior. But this gets causality backward—it assumes the organism knows what behavior will be rewarded before it learns it. What's really needed is a mechanism for <strong>discovering</strong> relationships that are completely arbitrary.
+    </p>
+
+    <h2>The Solution: E. Coli Reorganization</h2>
+    <p>
+      The answer came from an unexpected source: bacterial chemotaxis. In 1980, Daniel Koshland's research on <em>Escherichia coli</em> (E. coli) revealed a remarkably efficient method for navigating gradients without the ability to steer:
+    </p>
+    <ul>
+      <li><strong>E. coli can't steer</strong>—it can only swim straight or tumble randomly</li>
+      <li><strong>When swimming toward food</strong> (getting better), it delays tumbling</li>
+      <li><strong>When swimming away from food</strong> (getting worse), it tumbles sooner</li>
+      <li><strong>Each tumble</strong> randomly changes direction</li>
+      <li><strong>Result:</strong> Reaches food sources ~50 times faster than pure random search</li>
+    </ul>
+
+    <h2>The Key Insight: Rate of Change</h2>
+    <p>
+      The genius of the E. coli method is that it doesn't sense <strong>where</strong> it is or <strong>how good</strong> the current situation is. Instead, it senses <strong>whether things are getting better or worse</strong>—the <em>derivative</em> of goodness, not its absolute value.
+    </p>
+    <p>
+      This same principle can drive reorganization of control system parameters. Instead of changing positions in space, we change "positions" in parameter space. Instead of detecting chemical gradients, we detect whether error is increasing or decreasing. <strong>Random changes become systematic results.</strong>
+    </p>
+
+    <h2>Interactive Demonstration</h2>
+
+    <div class="demo-container">
+      <canvas id="ecoli-canvas"></canvas>
+
+      <div id="controls-container">
+        <button id="tumble-btn" class="tumble-button">TUMBLE</button>
+
+        <div class="mode-selector">
+          <h3>Mode</h3>
+          <label class="radio-label">
+            <input type="radio" name="mode" value="manual" checked>
+            Manual Reorganization
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="mode" value="auto">
+            Automatic Reorganization
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="mode" value="evolution">
+            Evolution (Random Jumps)
+          </label>
+        </div>
+
+        <div class="control-buttons">
+          <button id="pause-btn" class="control-btn">⏸ Pause</button>
+          <button id="reset-btn" class="control-btn">🔄 Reset Stats</button>
+        </div>
+
+        <div class="stats-display">
+          <h3>Statistics</h3>
+          <div class="stat-row">
+            <span class="stat-label">Tumbles per Hit:</span>
+            <span id="tumbles-stat" class="stat-value">0.00</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Total Hits:</span>
+            <span id="hits-stat" class="stat-value">0</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Current Tumbles:</span>
+            <span id="current-tumbles" class="stat-value">0</span>
+          </div>
+        </div>
+
+        <details class="instructions">
+          <summary>📖 Instructions</summary>
+          <div class="instructions-content">
+            <p><strong>Manual Mode:</strong> Click TUMBLE (or press Space) to change direction randomly. Try to guide the red line to the center circle.</p>
+            <p><strong>Auto Mode:</strong> Watch the E. coli algorithm in action. It tumbles automatically when getting farther from the goal.</p>
+            <p><strong>Evolution Mode:</strong> Pure random jumps—see how inefficient this is compared to the E. coli method!</p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <h2>What You'll Observe</h2>
+
+    <h3>Manual Reorganization</h3>
+    <p>
+      Try to steer the red dot to the center circle using only the TUMBLE button. Each tumble changes direction randomly. With practice, you'll achieve systematic results (reaching the goal) using purely random changes (tumbles). Most people can hit the target in 10-20 tumbles.
+    </p>
+    <p>
+      <strong>Key insight:</strong> You're not controlling <em>what</em> direction to choose—you're controlling <em>when</em> to change direction. This transforms randomness into purpose.
+    </p>
+
+    <h3>Automatic Reorganization</h3>
+    <p>
+      The automatic mode implements the E. coli algorithm. Watch how it:
+    </p>
+    <ul>
+      <li>Swims straight when distance to goal is decreasing</li>
+      <li>Tumbles (changes direction) when distance is increasing</li>
+      <li>Reaches the goal in about 14 tumbles on average</li>
+      <li>Shows about 50× improvement over random jumps</li>
+    </ul>
+
+    <h3>Evolution Mode</h3>
+    <p>
+      This mode simulates pure random mutation—the dot teleports to completely random positions. The "Tumbles per Hit" ratio climbs to around 700-800, showing how inefficient pure randomness is. E. coli reorganization is dramatically more effective.
+    </p>
+
+    <h2>Why This Matters</h2>
+
+    <h3>Learning Without Logic</h3>
+    <p>
+      The E. coli method doesn't require:
+    </p>
+    <ul>
+      <li>Understanding what's being learned</li>
+      <li>Knowledge of natural laws or causal relationships</li>
+      <li>Memory of past attempts</li>
+      <li>Reasoning or logic</li>
+      <li>Any "model" of the environment</li>
+    </ul>
+    <p>
+      It works through pure trial and error, guided only by whether things are getting better or worse. This is fundamental enough to work from the very beginning of life, yet powerful enough to discover completely arbitrary relationships.
+    </p>
+
+    <h3>The Inchworm vs. the Grasshopper</h3>
+    <p>
+      The E. coli method makes <strong>small, continuous changes</strong> (like an inchworm), not large leaps (like a grasshopper). The key is that the <em>rate</em> of change is proportional to the error—changes slow down as you approach the goal, preventing overshooting.
+    </p>
+    <p>
+      This has profound implications for evolution: successful mutations are small and incremental, not large and sudden. Large changes are almost always fatal. Gradual reorganization is orders of magnitude more efficient.
+    </p>
+
+    <h3>Implications for Brain Function</h3>
+    <p>
+      This mechanism could explain how biological systems:
+    </p>
+    <ul>
+      <li>Learn arbitrary skills (piano, tennis, programming)</li>
+      <li>Adapt to novel environments (zero gravity, virtual reality)</li>
+      <li>Discover hidden relationships (how to make Skinner deliver food)</li>
+      <li>Reorganize neural connections during development</li>
+      <li>Recover from brain injury by finding new pathways</li>
+    </ul>
+
+    <h2>The Mathematics</h2>
+    <p>
+      For this 2D demonstration:
+    </p>
+    <ul>
+      <li><strong>State space:</strong> Position (x, y) on screen</li>
+      <li><strong>Goal:</strong> Center circle (target)</li>
+      <li><strong>Error signal:</strong> Distance from goal</li>
+      <li><strong>Rate of change:</strong> Is distance increasing or decreasing?</li>
+      <li><strong>Action:</strong> If increasing, tumble (new random direction)</li>
+      <li><strong>Movement:</strong> Constant speed in current direction</li>
+    </ul>
+    <p>
+      The expected number of tumbles scales with the square root of the number of dimensions. In 2D, E. coli reorganization achieves ~50× speedup. In higher dimensions (like the parameter space of a complex behavior), the advantage grows even larger.
+    </p>
+
+    <h2>From Bacteria to Behavior</h2>
+    <p>
+      In biological organisms, reorganization doesn't change physical position—it changes the <strong>parameters of control systems</strong>: connection weights, sensor sensitivities, output gains, time constants. The "space" being navigated is abstract and multidimensional.
+    </p>
+    <p>
+      When you learn to ride a bicycle, you're not memorizing "turn left when falling right." Instead, your nervous system is reorganizing thousands of parameters until the configuration produces successful balance control. The E. coli algorithm makes this possible without understanding physics or knowing anything about bicycles.
+    </p>
+
+    <h2>Key Takeaways</h2>
+    <ul>
+      <li><strong>Fundamental problem:</strong> How do organisms learn arbitrary relationships that couldn't be pre-programmed?</li>
+      <li><strong>E. coli solution:</strong> Random changes + gradient detection = systematic results</li>
+      <li><strong>What's sensed:</strong> Not position or goodness, but <em>rate of change</em> (getting better/worse)</li>
+      <li><strong>What changes:</strong> Not behavior directly, but parameters that generate behavior</li>
+      <li><strong>Efficiency:</strong> ~50× faster than pure random search in 2D, even better in higher dimensions</li>
+      <li><strong>No intelligence needed:</strong> Works without logic, memory, models, or understanding</li>
+      <li><strong>Inchworm strategy:</strong> Small continuous changes beat large random leaps</li>
+      <li><strong>Rate proportional to error:</strong> Changes slow near the goal, preventing overshoot</li>
+      <li><strong>Universal mechanism:</strong> Same principle applies to neural reorganization, learning, and evolution</li>
+      <li><strong>Intrinsic variables:</strong> Organisms need some built-in measure of "good" vs. "bad" (survival-related)</li>
+    </ul>
+
+    <h2>The Next Step</h2>
+    <p>
+      This demonstration used a simple 2D example. The next demo (ThreeSys) will apply E. coli reorganization to the multidimensional control systems from Demo 5, showing how nine output weights can reorganize simultaneously to achieve optimal control in three dimensions.
+    </p>
+
+  </div>
+
+</body>
+
+<script src="demo6.js"></script>
+
+</html>

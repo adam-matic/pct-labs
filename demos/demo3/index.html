@@ -5,13 +5,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" type="text/css" href="../../common/style.css">
+  <link rel="stylesheet" type="text/css" href="style.css">
   <script src="../../common/menu.js"></script>
 
   <title>Track Analyze</title>
+
+  <!-- Eruda Console for Mobile Debugging -->
+  <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
+  <script>eruda.init();</script>
 </head>
 
 <body>
-  <div id="menulink"></div>
+  <center>
+    <div id="menulink"></div>
+  </center>
   <h1 class="main-title">Track Analyze</h1>
 
   <div id="main_frame">
@@ -20,7 +27,9 @@
     </p>
     <p>
       The pursuit tracking task consists of using your mouse to follow the red target bars with the green cursor bar. The task lasts for 60 seconds (the first 5 seconds are not recorded). The controlled variable is the <i>distance between the cursor and the target,</i> and you need to keep it as close to zero as you can.
-
+    </p>
+    <p>
+      <strong>Scientific Purpose:</strong> This demonstration replicates a classic control systems experiment from Chapter 4 of <i>Living Control Systems III</i>. By fitting the model parameters to your tracking data, we're not just analyzing your performance—we're measuring stable properties of your control system. The control-system architecture (input function, comparator, output function) combined with specific parameter values creates a quantitative prediction of your behavior. If the model fits well, these same parameter values should predict your behavior in future tracking runs, even days or weeks later, demonstrating that the model captures something fundamental about how you control your perceptions.
     </p>
     <br> Select the degree of difficulty:
     <input type="radio" name="r-dif" id="dif-one">1
@@ -30,13 +39,16 @@
     <input type="radio" name="r-dif" id="dif-five">5
     <br>
     <br>
-    <svg id="track-area" style="width:600px; height:150px;" class="svg-bg"></svg>
-    <input id="handle-slider" type='range' style="width:600px;">
+    <svg id="track-area" viewBox="0 0 600 150" class="svg-bg responsive-svg"></svg>
+    <input id="handle-slider" type='range' style="width:100%; max-width:600px;">
     <center>
       <br>
       <span id="dots"></span>
       <br>
       <input type="button" id='start-button' value="Start 1 minute run">
+      <input type="button" id='save-button' value="Save Run" style="display:none;">
+      <input type="button" id='load-button' value="Load Run">
+      <input type="file" id='load-file-input' accept=".json" style="display:none;">
       <br>
     </center>
     <br>
@@ -44,40 +56,72 @@
     <center>
       <h2>Analysis</h2></center>
     <p>
-      The graph below shows your tracking performance, and bellow it you can see the RMS error between the target and the cursor.
+      The graph below shows your tracking performance, and below it you can see the RMS error between the target and the cursor.
     </p>
     <center>
       <h3>Tracking results</h3>
-      <svg id="plot1" style="width:600px; height:150px;"></svg>
+      <svg id="plot1" viewBox="0 0 800 150" class="responsive-svg"></svg>
     </center>
     <br> Tracking (distance) RMS: <span id='tracking-rms'></span>
+    <p>
+      The green line shows your cursor position, the red line shows the target position, and the orange line shows the distance between them (the controlled variable). Notice how the cursor movements closely track the target movements, keeping the distance (orange line) near zero most of the time.
+    </p>
     <center>
 
       <h3>Model fitting</h3></center>
     <p>
-      The first graph shows the difference between modeled cursor and real cursor. You can change the parameters of the model by clicking and dragging them left to decrease and right to increase. Parameters of the model that best describe your tracking performance are those that have smallest RMS difference. You can also click the Auto Fit button to get the parameters calculated automaticaly. The 'Ko' parameter is loop gain, 'delay' is the input transfer lag in milliseconds, 'ref' is the reference distance between cursor and target, and 'damping' is related to the output slowing factor. The second graph shows model tracking performance in tracking the target.
+      The first graph shows the difference between modeled cursor and real cursor. You can change the parameters of the model by clicking and dragging them left to decrease and right to increase. Parameters of the model that best describe your tracking performance are those that have smallest RMS difference. You can also click the Auto Fit button to get the parameters calculated automatically.
+    </p>
+    <p>
+      <strong>Model Parameters:</strong>
+    </p>
+    <ul>
+      <li><strong>Ko</strong> (loop gain) - Output gain factor that determines how strongly the system responds to errors. Higher values mean more precise control (typically 5-20 for humans).</li>
+      <li><strong>delay</strong> - Input transport lag in milliseconds. This is the time delay in the input function, typically around 133ms for human visual-motor tasks.</li>
+      <li><strong>ref</strong> - Reference signal specifying the desired distance between cursor and target. Usually near zero, meaning you want the cursor aligned with the target.</li>
+      <li><strong>damping</strong> - The output slowing factor (leakage constant). Related to the output time constant; lower values mean slower, more stable responses.</li>
+    </ul>
+    <p>
+      The second graph shows model tracking performance in tracking the target. Generally, there is just one set of parameter values that will make the model's behavior match your real behavior with the least possible difference. That set of values characterizes your control system and should remain reasonably stable across different runs—even with different difficulty levels or on different days.
     </p>
 
     <center>
-      <svg id='model-params' style="width:300px; height:60px;"></svg>
+      <svg id='model-params' viewBox="0 0 300 60" class="responsive-svg"></svg>
       <input type="button" id='auto-fit-button' value="Auto Fit">
     </center>
 
     <br>
-    <svg id="plot2" style="width:600px; height:150px;"></svg>
+    <svg id="plot2" viewBox="0 0 800 150" class="responsive-svg"></svg>
     <br> Cursor vs model cursor RMS difference: <span id='cursor-model-rms'></span>
+    <p>
+      In the top graph, green shows your real cursor movements and blue shows the model's simulated cursor movements. The purple line shows the difference between them. When the model fits well (typically RMS difference below 2-3%), the blue and green lines should be nearly identical, and the purple difference line should stay close to zero. This means the model is accurately reproducing your behavior frame-by-frame over the entire 60-second run.
+    </p>
     <br>
-    <br>
-    <svg id="plot3" style="width:600px; height:150px;"></svg>
+    <svg id="plot3" viewBox="0 0 800 150" class="responsive-svg"></svg>
     <br> Model tracking (distance) RMS: <span id='model-tracking-rms'></span>
+    <p>
+      This graph shows how well the model tracks the target (red) using the simulated cursor (blue), with the orange line showing the controlled variable (distance). When parameters are optimized, the model's tracking RMS should be very close to your actual tracking RMS, demonstrating that the model is controlling the same variable you were controlling, using the same control strategy.
+    </p>
     <br>
     <br>
+
+    <h3>Testing Parameter Stability</h3>
+    <p>
+      <strong>Try this experiment:</strong> After fitting the model to your first run, save your parameters (you can write them down or save the run). Then do another tracking run—you can try a different difficulty level or disturbance pattern. Load your previous run and note the parameters. Now analyze your new run. If the model is measuring stable properties of your control system, the new parameters should be very similar to your previous ones.
+    </p>
+    <p>
+      You can also test this over longer time periods. Come back in a few hours, or even days later, and repeat the tracking task. Research has shown that well-practiced subjects maintain consistent parameter values over periods of weeks or even years. This stability provides strong evidence that we're measuring real, enduring properties of how you control your perceptions, not just capturing random performance variations.
+    </p>
+    <p>
+      <strong>What changes and what doesn't:</strong> While your parameter values should remain stable, your tracking RMS error might vary depending on difficulty level, fatigue, or practice. This is expected—the model parameters describe <i>how</i> your control system operates (its architecture and response characteristics), not how well you're concentrating or how much you've practiced a particular difficulty level.
+    </p>
 
   </div>
 
 </body>
-<script src="/js/snap.svg.js"></script>
-<script src="/js/lib.js"></script>
+
+<script src="../../js/snap.svg.js"></script>
+<script src="../../js/lib.js"></script>
 <script src="demo3.js"></script>
 
 </html>

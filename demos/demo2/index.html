@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" type="text/css" href="../../common/style.css">
+  <link rel="stylesheet" type="text/css" href="style.css">
+  <script src="../../common/menu.js"></script>
+
+  <title>Live block</title>
+
+  <!-- Eruda Console for Mobile Debugging -->
+  <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
+  <script>eruda.init();</script>
+</head>
+
+<body>
+  <center>
+    <div id="menulink"></div>
+  </center>
+
+  <div id="main_frame">
+    <!-- Mode Toggle -->
+    <div class="mode-toggle">
+      <button id="guided-mode-btn" class="mode-btn active">Guided</button>
+      <button id="advanced-mode-btn" class="mode-btn">Advanced</button>
+      <button id="export-svg-btn" class="mode-btn" style="margin-left: auto;">Export SVG</button>
+    </div>
+
+    <!-- Diagram Container -->
+    <div id="diagram-container">
+      <svg id="diagram" viewBox="0 0 600 600" class="svg-bg responsive-svg"></svg>
+    </div>
+
+    <!-- Educational Content -->
+    <div id="content-container">
+
+      <section id="intro" class="content-section">
+        <h2>A Live Block Diagram</h2>
+        <p>On the screen above you see a working model of a control system, a simulation program that is recalculating all the values of the variables in this system sixty times per second.</p>
+
+        <p>The perceptual signal is computed from the input quantity times the input gain factor (Ki), delayed by the amount of input delay. The error signal is computed from the reference signal minus the perceptual signal. The output quantity is computed from the error signal amplified by Ko and slowed by a time constant S. The input quantity is computed from the output quantity times the feedback function, plus the disturbance magnitude.</p>
+
+        <p class="highlight">This is a <strong>live, active control system</strong>, but you can't tell that until you disturb it. If it is not controlling, it will do nothing when you disturb it. So, disturb it.</p>
+      </section>
+
+      <section id="key-insight" class="content-section">
+        <h2>Key Insight: Disturbance Rejection</h2>
+        <p>When you change the disturbance, you will notice the input and output quantity, as well as all the signal values, changing. If nothing had happened when you changed the disturbance, this system would not be controlling. But something does happen.</p>
+
+        <p class="highlight">The input quantity remains near zero because the output quantity changes <em>oppositely</em> to the disturbance, and very nearly equally. <strong>The control system is keeping you from stimulating it</strong>—from disturbing what it is sensing.</p>
+
+        <p>Without the feedback from the output to the input, a disturbance of 15 units would cause the input quantity to have a magnitude of 15 units. With feedback, the magnitude of the input quantity is only about 0.15 units, after the changes have settled down. Ninety-nine percent of the effect of the disturbance has been canceled.</p>
+      </section>
+
+      <!-- Guided Mode Content -->
+      <div id="guided-content">
+        <section id="experiment-1" class="experiment-section">
+          <h3>Experiment 1: Observe Disturbance Rejection</h3>
+          <ol>
+            <li>Click and drag the <strong>disturbance constant</strong> value in the bottom box, moving horizontally to change it to +15</li>
+            <li>Observe how the output quantity changes to approximately -14.85</li>
+            <li>Notice that the input quantity stays close to zero (about 0.15)</li>
+            <li>Try changing the disturbance to -15 and observe the opposite effect</li>
+          </ol>
+          <p class="note">The control system is actively opposing your disturbance to keep its input quantity near zero.</p>
+        </section>
+
+        <section id="experiment-2" class="experiment-section">
+          <h3>Experiment 2: Reference Signal Control</h3>
+          <ol>
+            <li>Set the disturbance back to zero</li>
+            <li>Now drag the <strong>reference signal constant</strong> to +15</li>
+            <li>Notice that the input quantity rises to nearly +15 and stays there</li>
+            <li>The reference signal (from inside the system) controls the input quantity; the disturbance (from outside) does not</li>
+          </ol>
+          <p class="note">This asymmetry is the key to understanding control systems: the reference signal determines what is controlled.</p>
+        </section>
+
+        <section id="experiment-3" class="experiment-section">
+          <h3>Experiment 3: Changing Output Gain</h3>
+          <ol>
+            <li>Set reference to 10.0 and disturbance to zero</li>
+            <li>Note the current error signal value (about 0.10)</li>
+            <li>Reduce Ko (output gain) from 100 to 50</li>
+            <li>Observe that the output quantity barely changes (from 9.90 to 9.80)</li>
+            <li>But the error signal <em>doubled</em> (from 0.10 to 0.20)</li>
+          </ol>
+          <p class="note">The control system automatically compensates for changes in its own components by adjusting the error signal.</p>
+        </section>
+
+        <section id="experiment-4" class="experiment-section">
+          <h3>Experiment 4: Positive Feedback (Caution!)</h3>
+          <ol>
+            <li>Set all signals back to moderate values</li>
+            <li>Change Kf (feedback gain) to a negative value like -0.25</li>
+            <li>Move the disturbance slider slightly to trigger the change</li>
+            <li>Observe how the system becomes unstable—all values go to extremes</li>
+            <li>Set Kf back to +1.0 to restore control</li>
+          </ol>
+          <p class="note">Negative feedback is essential for control. Positive feedback destroys the ability to control.</p>
+        </section>
+      </div>
+
+      <!-- Advanced Mode Content -->
+      <div id="advanced-content" style="display: none;">
+        <section id="parameters" class="content-section">
+          <h2>System Parameters</h2>
+
+          <div class="parameter-explanation">
+            <h4>Delay (Input Delay)</h4>
+            <p>Transport lag in the input function. The 0.133 second input delay is about the amount of transport lag we find in real human visual-motor tasks. In all real systems there are time delays caused by the fact that signals take time to travel and computations take time to carry out.</p>
+          </div>
+
+          <div class="parameter-explanation">
+            <h4>Ki (Input Gain Factor)</h4>
+            <p>Conversion factor from physical units (outside the system) to nervous system units (inside). Determines how many impulses per second of perceptual signal are generated for each unit of input quantity.</p>
+          </div>
+
+          <div class="parameter-explanation">
+            <h4>Ko (Output Gain Factor)</h4>
+            <p>Conversion from nervous system units to physical units of output. With a gain of 100, this system achieves precision of about 1 part in 100. Higher gain = better control precision. The general rule: with gain factor G, precision is one part in (G+1).</p>
+          </div>
+
+          <div class="parameter-explanation">
+            <h4>S (Output Time Constant)</h4>
+            <p>Also called the "slowing factor." With an open-loop time constant of 33 seconds, but with the feedback loop intact, the system behaves about 100 times faster (closed-loop time constant ~0.3 seconds). <strong>Feedback makes control faster, not slower.</strong></p>
+          </div>
+
+          <div class="parameter-explanation">
+            <h4>Kf (Environmental Feedback Factor)</h4>
+            <p>Determines how changes in output quantity affect the input quantity. A value of 1 means a 1-unit change in output produces a 1-unit change in input. This factor creates the feedback loop. When positive: negative feedback (control). When negative: positive feedback (instability).</p>
+          </div>
+        </section>
+
+        <section id="exploration-tips" class="content-section">
+          <h2>Things to Try</h2>
+          <ul>
+            <li>Switch signal generators to "Random" or "Sine" modes and observe how the system responds to changing disturbances</li>
+            <li>Click on signal names to toggle their plots on/off</li>
+            <li>Try different combinations of reference and disturbance signals</li>
+            <li>Reduce Ko to very low values (around 1-10) and see how precision degrades</li>
+            <li>Increase the delay and observe how it affects system stability</li>
+            <li>Change Ki and notice that it barely affects control (the system compensates)</li>
+          </ul>
+        </section>
+      </div>
+
+      <section id="conclusion" class="content-section">
+        <h2>The Illusion of Stimulus-Response</h2>
+        <p>Seen from the outside, this control system might appear to be a stimulus-response system: change the disturbance, and the output changes. But looking inside reveals the truth: <strong>the disturbance is hardly affecting the input to this system.</strong></p>
+
+        <p>The system can produce large amounts of output with no change in external stimulus at all—simply by changing its reference signal. This is why conventional behavioral experiments use brief shocks, sudden flashes, and quick events: they must act faster than the organism can respond, otherwise the organism will have just as much influence on its own sensory inputs as the experimenter has.</p>
+
+        <p class="highlight">In a control system, the reference signal (from inside) determines what is controlled, not the disturbance (from outside). This is the fundamental insight of Perceptual Control Theory.</p>
+      </section>
+
+    </div>
+  </div>
+
+</body>
+
+<script src="../../js/snap.svg.js"></script>
+<script src="../../js/lib.js"></script>
+<script src="demo2.js"></script>
+
+</html>

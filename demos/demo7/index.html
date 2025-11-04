@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <link rel="stylesheet" type="text/css" href="../../common/style.css">
+  <link rel="stylesheet" type="text/css" href="style.css">
+  <script src="../../common/menu.js"></script>
+
+  <title>ThreeSys: 3D Reorganization</title>
+
+  <!-- Eruda Console for Mobile Debugging -->
+  <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
+  <script>eruda.init();</script>
+</head>
+
+<body>
+  <center>
+    <div id="menulink"></div>
+  </center>
+  <h1 class="main-title">ThreeSys: 3D Reorganization</h1>
+
+  <div id="main_frame">
+    <p>
+      This demonstration extends the E. coli reorganization method from the previous demo into <strong>multidimensional control systems</strong>. Here, three control systems work simultaneously to control three perceptual variables while the reorganizing system automatically discovers the optimal output weights needed for precise control.
+    </p>
+
+    <h2>From 2D Space to Parameter Space</h2>
+    <p>
+      In the E. coli demo, a dot "swam" through 2D physical space trying to reach a target. Here, <strong>the "swimming" happens in a 9-dimensional parameter space</strong>—the space defined by nine output weights (three weights for each of three control systems). The demonstration visualizes this abstract process by showing the resulting behavior in 3D space.
+    </p>
+
+    <h2>The Three-System Architecture</h2>
+    <p>
+      This demonstration uses the same architecture as Demo 5 (Multidimensional Control), but with a crucial difference: the output weights start at zero and must be discovered through reorganization.
+    </p>
+
+    <h3>Control Systems</h3>
+    <ul>
+      <li><strong>Three control systems</strong> (CS0, CS1, CS2) each try to control one perceptual variable</li>
+      <li><strong>Input weights (Wi):</strong> Randomly set and normalized to unit vectors, determining how each system perceives the environment</li>
+      <li><strong>Output weights (Wo):</strong> Start at zero—these are what reorganization must discover</li>
+      <li><strong>Environmental variables (EV):</strong> Three variables that respond to the output actions</li>
+    </ul>
+
+    <h3>The Control Equation</h3>
+    <p>
+      For each control system:
+    </p>
+    <ul>
+      <li><strong>Perception (p):</strong> Weighted sum of environmental variables via input weights</li>
+      <li><strong>Error (e):</strong> Reference signal (r) minus perception (p)</li>
+      <li><strong>Output (Qo):</strong> Integrated error with gain and slowing factor</li>
+      <li><strong>Environment:</strong> Each environmental variable = sum of all outputs × their respective weights</li>
+    </ul>
+
+    <h2>Interactive Demonstration</h2>
+
+    <div class="demo-container">
+      <!-- 3D Visualization Canvas -->
+      <div class="canvas-wrapper">
+        <canvas id="three-d-canvas"></canvas>
+        <div class="canvas-legend">
+          <div class="legend-item">
+            <span class="legend-color" style="background: white;"></span>
+            <span>Reference signals (what systems want)</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-color" style="background: yellow;"></span>
+            <span>Perceptual signals (what systems get)</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-color" style="background: cyan;"></span>
+            <span>Environmental variables (reality)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Error Plot Canvas -->
+      <div class="plot-wrapper">
+        <canvas id="error-plot-canvas"></canvas>
+      </div>
+
+      <!-- Controls -->
+      <div id="controls-container">
+
+        <div class="control-section">
+          <h3>Speed</h3>
+          <label class="radio-label">
+            <input type="radio" name="speed" value="slow" checked>
+            Slow (see each cycle)
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="speed" value="fast">
+            Fast (50× faster)
+          </label>
+        </div>
+
+        <div class="control-section">
+          <h3>Reference Signal Pattern</h3>
+          <label class="radio-label">
+            <input type="radio" name="pattern" value="lissajous" checked>
+            Lissajous (smooth 3D curve)
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="pattern" value="axes">
+            Cross Axis (test each dimension)
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="pattern" value="manual">
+            Manual Control (sliders)
+          </label>
+        </div>
+
+        <div class="control-section manual-sliders" style="display: none;">
+          <label>
+            X Axis: <span id="ref-x-val">0</span>
+            <input type="range" id="ref-x" min="-125" max="125" value="0" step="1">
+          </label>
+          <label>
+            Y Axis: <span id="ref-y-val">0</span>
+            <input type="range" id="ref-y" min="-125" max="125" value="0" step="1">
+          </label>
+          <label>
+            Z Axis: <span id="ref-z-val">0</span>
+            <input type="range" id="ref-z" min="-125" max="125" value="0" step="1">
+          </label>
+        </div>
+
+        <div class="control-section">
+          <h3>Reorganization Mode</h3>
+          <label class="radio-label">
+            <input type="radio" name="reorg-mode" value="local" checked>
+            Local (each system independent)
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="reorg-mode" value="global">
+            Global (all systems together)
+          </label>
+        </div>
+
+        <div class="control-section">
+          <h3>Weight Display</h3>
+          <label class="radio-label">
+            <input type="radio" name="weight-display" value="input" checked>
+            Input Weights
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="weight-display" value="direction">
+            Reorganization Direction
+          </label>
+        </div>
+
+        <div class="control-section">
+          <label>
+            Determinant Range: <span id="det-range-val">0.50 to 0.59</span>
+            <input type="range" id="det-range" min="0" max="9" value="5" step="1">
+          </label>
+        </div>
+
+        <div class="control-section">
+          <h3>View Controls</h3>
+          <label>
+            Rotate X: <span id="rotate-x-val">20°</span>
+            <input type="range" id="rotate-x" min="0" max="360" value="20" step="1">
+          </label>
+          <label>
+            Rotate Y: <span id="rotate-y-val">20°</span>
+            <input type="range" id="rotate-y" min="0" max="360" value="20" step="1">
+          </label>
+          <label>
+            Rotate Z: <span id="rotate-z-val">0°</span>
+            <input type="range" id="rotate-z" min="0" max="360" value="0" step="1">
+          </label>
+          <label>
+            Viewing Distance: <span id="view-dist-val">1000</span>
+            <input type="range" id="view-dist" min="500" max="2000" value="1000" step="10">
+          </label>
+        </div>
+
+        <div class="control-buttons">
+          <button id="pause-btn" class="control-btn">⏸ Pause</button>
+          <button id="reset-view-btn" class="control-btn">🔄 Reset View</button>
+          <button id="new-weights-btn" class="control-btn">🎲 New Weights</button>
+        </div>
+
+        <div class="stats-display">
+          <h3>Statistics</h3>
+          <div class="stat-row">
+            <span class="stat-label">RMS Error:</span>
+            <span id="rms-error-stat" class="stat-value">—</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Iterations:</span>
+            <span id="iterations-stat" class="stat-value">0</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Reorganizations:</span>
+            <span id="reorgs-stat" class="stat-value">0</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Determinant:</span>
+            <span id="determinant-stat" class="stat-value">—</span>
+          </div>
+        </div>
+
+        <!-- Weight Matrices Display -->
+        <div class="weights-display">
+          <h3 id="weights-title">Input Weights</h3>
+          <table class="weights-table">
+            <thead>
+              <tr>
+                <th></th>
+                <th>EV0</th>
+                <th>EV1</th>
+                <th>EV2</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="weight-label">Sys 0:</td>
+                <td id="wi-0-0">—</td>
+                <td id="wi-0-1">—</td>
+                <td id="wi-0-2">—</td>
+              </tr>
+              <tr>
+                <td class="weight-label">Sys 1:</td>
+                <td id="wi-1-0">—</td>
+                <td id="wi-1-1">—</td>
+                <td id="wi-1-2">—</td>
+              </tr>
+              <tr>
+                <td class="weight-label">Sys 2:</td>
+                <td id="wi-2-0">—</td>
+                <td id="wi-2-1">—</td>
+                <td id="wi-2-2">—</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3>Output Weights</h3>
+          <table class="weights-table">
+            <thead>
+              <tr>
+                <th></th>
+                <th>EV0</th>
+                <th>EV1</th>
+                <th>EV2</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="weight-label">Sys 0:</td>
+                <td id="wo-0-0">—</td>
+                <td id="wo-0-1">—</td>
+                <td id="wo-0-2">—</td>
+              </tr>
+              <tr>
+                <td class="weight-label">Sys 1:</td>
+                <td id="wo-1-0">—</td>
+                <td id="wo-1-1">—</td>
+                <td id="wo-1-2">—</td>
+              </tr>
+              <tr>
+                <td class="weight-label">Sys 2:</td>
+                <td id="wo-2-0">—</td>
+                <td id="wo-2-1">—</td>
+                <td id="wo-2-2">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <details class="instructions">
+          <summary>📖 Instructions</summary>
+          <div class="instructions-content">
+            <p><strong>Getting Started:</strong> The simulation starts automatically. Watch the yellow dots (perceptions) gradually converge toward the white dots (references) as the output weights reorganize.</p>
+            <p><strong>Speed:</strong> Use Fast mode to see rapid reorganization; use Slow mode to observe individual cycles.</p>
+            <p><strong>Patterns:</strong> Try different reference patterns. Lissajous creates smooth 3D curves; Cross Axis tests each dimension separately; Manual lets you control each reference signal directly.</p>
+            <p><strong>View:</strong> Rotate the 3D cube to see patterns from different angles. The white dots show what the systems want to perceive, yellow shows what they actually perceive, and cyan shows the real environmental variables.</p>
+            <p><strong>Determinant:</strong> Controls how much the systems interfere with each other. Higher values (near 1.0) mean more orthogonal, independent control. Lower values create more conflict.</p>
+            <p><strong>Reorganization:</strong> Red ticks on the error plot show when "tumbles" occur—when the system changes its swimming direction in parameter space.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <h2>How Reorganization Works</h2>
+
+    <h3>E. Coli in Parameter Space</h3>
+    <p>
+      The reorganizing system "swims" through a 9-dimensional space defined by the nine output weights (three weights × three systems). Just like E. coli swimming toward food:
+    </p>
+    <ul>
+      <li><strong>Swimming:</strong> Output weights change continuously in a fixed "direction" (proportions)</li>
+      <li><strong>Getting better:</strong> Total RMS error across all three systems is decreasing</li>
+      <li><strong>Getting worse:</strong> Total RMS error is increasing</li>
+      <li><strong>Tumbling:</strong> When error increases, randomly change the direction of weight changes</li>
+      <li><strong>Speed control:</strong> Rate of change is proportional to error magnitude—slows near zero error</li>
+    </ul>
+
+    <h3>Local vs. Global Reorganization</h3>
+    <p>
+      <strong>Local mode:</strong> Each control system monitors its own error independently. When System 0's error increases, only its three output weights change direction. This allows different systems to reorganize at different rates.
+    </p>
+    <p>
+      <strong>Global mode:</strong> All nine weights are treated as one system. When the total error across all systems increases, all nine weights change direction simultaneously. This is simpler but sometimes less efficient.
+    </p>
+
+    <h3>The Correction Matrix</h3>
+    <p>
+      The "direction" of swimming is defined by a 3×3 <strong>correction matrix</strong> with random values between -1 and +1. Each iteration, these values (multiplied by error magnitude and a small gain constant) are added to the output weights. This matrix stays constant while "swimming," then randomizes during a "tumble."
+    </p>
+
+    <h2>What You'll Observe</h2>
+
+    <h3>Phase 1: Initial Chaos (Iterations 0-100)</h3>
+    <p>
+      At startup, all output weights are zero. The control systems have no effect on the environment. The perceptual signals (yellow) bear no relationship to the reference signals (white). The error plot starts at maximum.
+    </p>
+
+    <h3>Phase 2: Discovery (Iterations 100-500)</h3>
+    <p>
+      As weights begin to change, the systems start having effects on the environment. You'll see the yellow pattern begin to move, sometimes chaotically. Reorganizations (red ticks) occur frequently as the system tumbles through parameter space, searching for configurations that reduce error. The error plot drops rapidly during this phase.
+    </p>
+
+    <h3>Phase 3: Convergence (Iterations 500-1000+)</h3>
+    <p>
+      The yellow dots begin tracking the white dots more closely. Reorganizations become less frequent as the system finds a good "swimming direction." The error plot levels off at a low value, with occasional small increases triggering corrective tumbles.
+    </p>
+
+    <h3>Perfect Tracking</h3>
+    <p>
+      Eventually (often by 1000-2000 iterations), the yellow and white patterns become nearly indistinguishable. The three control systems are achieving near-perfect control of their perceptual variables. The output weight matrix has reorganized to near-optimal values—discovered entirely through random changes guided by error.
+    </p>
+
+    <h2>The Reality Gap</h2>
+    <p>
+      A profound observation: <strong>The environmental variables (cyan) follow a completely different pattern than the perceptions (yellow)</strong>. The cyan pattern is rotated, stretched, and distorted relative to the white/yellow patterns.
+    </p>
+    <p>
+      This demonstrates that <strong>what is perceived is not reality</strong>. The input weights create a transformation between environmental variables and perceptions. Each control system controls its own perception perfectly, but that perception is only an abstract representation of the environment, not the environment itself.
+    </p>
+
+    <h3>The Input Weight Matrix as Rotation</h3>
+    <p>
+      When the determinant is near 1.0 (high orthogonality), the input weight matrix is nearly a <strong>rotation matrix</strong>—it rotates reality into perceptual space. The output weights then reorganize to create the inverse rotation, mapping output actions back into environmental space.
+    </p>
+    <p>
+      <strong>Implication:</strong> We cannot perceive rotations. If the entire universe rotated 90° around some axis, our control systems would continue working perfectly, and we would notice nothing. Our perceptions give us control, not truth.
+    </p>
+
+    <h2>The Determinant and Conflict</h2>
+
+    <h3>High Determinant (0.90-0.99): Independent Control</h3>
+    <p>
+      When input weights are nearly orthogonal (determinant near 1.0), the three systems control nearly independent dimensions. The environmental pattern (cyan) is similar in size to the perceptual pattern. Reorganization is efficient—error drops quickly and stays low.
+    </p>
+
+    <h3>Low Determinant (0.00-0.30): Conflict</h3>
+    <p>
+      When input weights are poorly conditioned (determinant near 0.0), the systems' perceptions overlap—they're trying to control nearly the same thing. This creates <strong>conflict</strong>: one system's output interferes with another's perception. The environmental pattern becomes very large and distorted. Reorganization takes longer and requires larger output weights. You'll see more reorganizations and higher error levels.
+    </p>
+
+    <h3>Mid-Range Determinant (0.40-0.70): Realistic Complexity</h3>
+    <p>
+      This range simulates realistic conditions where perceptual variables are somewhat correlated—they're not perfectly independent, but they're not completely overlapping either. Reorganization still works, but more slowly than with orthogonal inputs.
+    </p>
+
+    <h2>Key Insights</h2>
+
+    <h3>1. Reorganization Discovers Solutions Without Understanding</h3>
+    <p>
+      The system has no "knowledge" of matrix algebra, no understanding of what the weights mean, and no goal except reducing error. Yet it discovers effective weight matrices through pure trial and error. This is how organisms can learn to control completely novel situations.
+    </p>
+
+    <h3>2. Perception ≠ Reality</h3>
+    <p>
+      The visual demonstration makes it strikingly clear that what we control (perceptions) is not what exists (environment). The controlled variables track the references perfectly while the environmental variables follow a different pattern entirely. We live in a perceptual world, not the real world.
+    </p>
+
+    <h3>3. Orthogonality Matters</h3>
+    <p>
+      When perceptual dimensions are independent (high determinant), control is easy and efficient. When perceptions overlap (low determinant), conflict emerges and control requires more effort. This suggests the nervous system should evolve toward controlling orthogonal perceptual dimensions.
+    </p>
+
+    <h3>4. Multiple Dimensions Are Manageable</h3>
+    <p>
+      Even with nine independent parameters (the output weights), reorganization works efficiently. This suggests that if the nervous system is organized into many small, local control systems rather than one giant global system, reorganization can scale to very high-dimensional problems.
+    </p>
+
+    <h3>5. No Model Required</h3>
+    <p>
+      Notice that the control systems do not contain any "model" of the environment or the input/output relationships. They don't need to. The reorganization process creates an effective inverse of the input function without ever representing it explicitly. Model-free control works.
+    </p>
+
+    <h2>Biological Implications</h2>
+
+    <h3>Neural Reorganization</h3>
+    <p>
+      This demonstration suggests how neural systems might reorganize synaptic weights to achieve control without understanding:
+    </p>
+    <ul>
+      <li><strong>Synaptic weights</strong> correspond to the output weights in this model</li>
+      <li><strong>Error signals</strong> might come from neurotransmitter levels, hormones, or other intrinsic variables</li>
+      <li><strong>Random changes</strong> could arise from neural noise, spontaneous activity, or exploration</li>
+      <li><strong>Tumbling</strong> might occur when frustration, stress, or other signals indicate "getting worse"</li>
+      <li><strong>Success</strong> (low error) allows the current configuration to stabilize</li>
+    </ul>
+
+    <h3>Motor Learning</h3>
+    <p>
+      When learning a new skill (tennis, piano, surgery), you're essentially discovering output weights that map intended perceptual outcomes to the correct muscle activations. This model shows how that discovery can happen without understanding biomechanics, without a teacher showing you the "correct" muscle pattern, and without consciously reasoning about the problem.
+    </p>
+
+    <h3>Evolution</h3>
+    <p>
+      The same principle may apply to genetic evolution: mutations provide random changes, survival provides the error signal (are offspring surviving better or worse?), and successful configurations stabilize. The E. coli method works much better than pure random mutation because it maintains direction when improving.
+    </p>
+
+    <h2>Limitations and Questions</h2>
+
+    <h3>Dimensionality</h3>
+    <p>
+      While this demo successfully reorganizes nine parameters, the efficiency of E. coli reorganization decreases as dimensions increase. Real neural systems might have thousands or millions of weights. This suggests reorganization must be <strong>local and hierarchical</strong>—small groups of weights reorganize independently, and higher levels coordinate the reorganization of lower levels.
+    </p>
+
+    <h3>Speed</h3>
+    <p>
+      In this simulation, reorganization takes hundreds to thousands of iterations. In biological systems, some learning is much faster (one-trial learning), while other learning is much slower (years of practice). What determines the speed? Possibly the magnitude of the intrinsic error signals, the gain constants, or the natural timescales of the processes involved.
+    </p>
+
+    <h3>Intrinsic Variables</h3>
+    <p>
+      This demo uses a simple error signal (the control systems' own errors), but real organisms must have intrinsic variables related to survival: blood sugar, temperature, pain, pleasure, etc. What are these variables? How many are there? How do their reference levels get set? These remain open questions.
+    </p>
+
+    <h2>Mathematical Details</h2>
+
+    <h3>Control Loop (Each Iteration)</h3>
+    <p>
+      For each of the three control systems (i = 0, 1, 2):
+    </p>
+    <ul>
+      <li><strong>Perception:</strong> p[i] = Σ(Wi[i][j] × EV[j]) for j = 0, 1, 2</li>
+      <li><strong>Error:</strong> e[i] = r[i] - p[i]</li>
+      <li><strong>Output:</strong> Qo[i] = Qo[i] + Ks × (g × e[i] - Qo[i]) × dt</li>
+    </ul>
+    <p>
+      For each environmental variable (j = 0, 1, 2):
+    </p>
+    <ul>
+      <li><strong>Environment:</strong> EV[j] = Σ(Qo[i] × Wo[i][j]) for i = 0, 1, 2</li>
+    </ul>
+
+    <h3>Reorganization (Each Cycle)</h3>
+    <p>
+      <strong>Local mode:</strong> For each system i:
+    </p>
+    <ul>
+      <li>If LocalErSq[i] >= LastErr[i]: Tumble → Correction[i][*] = random(-1, 1)</li>
+      <li>Add correction: Wo[i][j] += Correction[i][j] × min(TotalErSq, 20) × ReorgGain</li>
+    </ul>
+    <p>
+      <strong>Global mode:</strong> For all systems together:
+    </p>
+    <ul>
+      <li>If GlobalErSq >= LastErr: Tumble → Correction[*][*] = random(-1, 1)</li>
+      <li>Add correction: Wo[i][j] += Correction[i][j] × min(TotalErSq, 20) × ReorgGain</li>
+    </ul>
+
+    <h3>Determinant Calculation</h3>
+    <p>
+      The determinant of the 3×3 input weight matrix Wi is calculated as:
+    </p>
+    <p>
+      <code>Det = Wi[0][0]×(Wi[1][1]×Wi[2][2] - Wi[1][2]×Wi[2][1]) - Wi[0][1]×(Wi[1][0]×Wi[2][2] - Wi[2][0]×Wi[1][2]) + Wi[0][2]×(Wi[1][0]×Wi[2][1] - Wi[2][0]×Wi[1][1])</code>
+    </p>
+    <p>
+      A determinant of 1.0 means the input weight matrix is orthonormal (perfect independence). A determinant of 0.0 means the matrix is singular (complete dependence—no unique solution exists).
+    </p>
+
+    <h2>Connections to Other Demos</h2>
+    <ul>
+      <li><strong>Demo 5 (Multidimensional Control):</strong> Uses the same three-system architecture but with pre-set output weights. This demo shows how those weights could be discovered automatically.</li>
+      <li><strong>Demo 6 (E. Coli):</strong> Introduces reorganization in 2D physical space. This demo applies the same principle to 9D parameter space.</li>
+      <li><strong>Demo 8-1 (Arm Control Reorganization):</strong> Will extend this to 14-dimensional arm control with even more complex reorganization.</li>
+    </ul>
+
+    <h2>Key Takeaways</h2>
+    <ul>
+      <li><strong>E. coli reorganization works in high dimensions:</strong> Nine parameters reorganize efficiently through random changes</li>
+      <li><strong>No model or understanding needed:</strong> The system discovers optimal weights without knowing what they mean</li>
+      <li><strong>Perception ≠ Reality:</strong> Controlled perceptions (yellow) track references (white) while environment (cyan) follows a different pattern</li>
+      <li><strong>Orthogonality reduces conflict:</strong> High determinant → efficient control; low determinant → large outputs and slow reorganization</li>
+      <li><strong>Local reorganization can be more efficient:</strong> Letting each system reorganize independently sometimes works better than global reorganization</li>
+      <li><strong>Reorganization slows near success:</strong> Error-proportional change rate prevents overshooting</li>
+      <li><strong>Tumbles are adaptive:</strong> Direction changes only when error increases—maintains good directions, abandons bad ones</li>
+      <li><strong>Scale matters:</strong> The method works well for this scale (9 parameters) but efficiency decreases with higher dimensions</li>
+      <li><strong>Intrinsic error drives reorganization:</strong> Something must signal "better" vs. "worse" for the method to work</li>
+      <li><strong>Biological plausibility:</strong> This could explain how nervous systems reorganize synaptic connections during learning</li>
+    </ul>
+
+    <h2>Experimental Suggestions</h2>
+    <ol>
+      <li><strong>Watch full convergence:</strong> Start with default settings and Fast mode. Watch the error plot drop and tracking improve over 1000+ iterations.</li>
+      <li><strong>Compare reorganization modes:</strong> Try Local vs. Global mode. Notice any differences in convergence speed?</li>
+      <li><strong>Test determinant effects:</strong> Set determinant to 0.0-0.1 (high conflict). Watch the cyan pattern grow huge. Now set to 0.9-0.99 (orthogonal). Much smaller pattern!</li>
+      <li><strong>Observe the reality gap:</strong> In Slow mode with Lissajous pattern, watch all three traces simultaneously. See how white and yellow overlap while cyan follows a different path entirely.</li>
+      <li><strong>Manual control:</strong> Switch to Manual pattern. Move the sliders. Watch how quickly the systems adapt to your arbitrary inputs.</li>
+      <li><strong>Reset and compare:</strong> Click "New Weights" to generate a new random input matrix. Notice that each time, the final tracking is equally good, but the cyan pattern's orientation changes. Many perceptual "realities" can successfully control the same references.</li>
+      <li><strong>View from different angles:</strong> Rotate the 3D cube. Some angles make the separation between yellow and cyan patterns more obvious.</li>
+    </ol>
+
+    <h2>Philosophical Reflection</h2>
+    <p>
+      This demonstration embodies a profound principle: <strong>Organisms don't need to understand reality to control it</strong>. The yellow dots (perceptions) track the white dots (goals) perfectly, even though the cyan dots (reality) follow a completely different pattern. The control systems have no idea what the "true" environmental variables are doing—they only know their own perceptions.
+    </p>
+    <p>
+      Similarly, when you successfully ride a bicycle, you're controlling perceptions of balance, visual flow, and muscle tension—not the physics of gyroscopic precession, angular momentum, and gravitational torque. The reorganization process discovers whatever output weights make your perceptions match your intentions. You don't need a physics textbook. You don't even need to know what you're doing. The E. coli method figures it out for you.
+    </p>
+    <p>
+      Perhaps all learning, all skill acquisition, all adaptation works this way: random exploration guided by intrinsic error signals, gradually discovering the arbitrary transformations that connect intention to action. Not through understanding. Through reorganization.
+    </p>
+
+  </div>
+
+</body>
+
+<script src="demo7.js"></script>
+
+</html>

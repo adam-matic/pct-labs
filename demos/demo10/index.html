@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demo 8-3: Arm Tracking Target | PCT Labs</title>
+  <link href="../../common/style.css" type="text/css" rel="stylesheet">
+  <link href="style.css" type="text/css" rel="stylesheet">
+  <script src="../../common/menu.js"></script>
+</head>
+<body>
+  <div id="menulink"></div>
+
+  <div class="demo-container">
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <h1>Demo 8-3: Arm Tracking Target</h1>
+      <h2>Three-Level Hierarchical Control of Visual Relationships</h2>
+
+      <!-- Introduction Section -->
+      <section class="intro-section">
+        <p>
+          This demonstration extends Demo 8-2 by adding a <strong>third level of control</strong> that tracks a movable target in 3D space. Three levels of control systems work together:
+        </p>
+        <ul>
+          <li><strong>Level 1:</strong> 14 control systems, each managing a single joint angle</li>
+          <li><strong>Level 2:</strong> 6 control systems controlling spatial perceptions (reach, hand position, hand orientation)</li>
+          <li><strong>Level 3:</strong> 3 control systems controlling visual relationships between fingertip and target</li>
+        </ul>
+        <p>
+          Move the target using the mouse pad and slider below. Watch as the arm gracefully tracks the target through 3D space, with the fingertip following the target wherever it goes.
+        </p>
+      </section>
+
+      <!-- The Three Levels -->
+      <details class="collapsible-section" open>
+        <summary>The Three Levels of Control</summary>
+        <div class="section-content">
+          <h3>Level 1: Joint Angle Control (14 Systems)</h3>
+          <p>
+            Same as Demo 8-2: Each Level 1 control system manages a single joint angle using the mass-spring-damper model.
+          </p>
+
+          <h3>Level 2: Spatial Control (6 Systems)</h3>
+          <p>
+            Same as Demo 8-2: Level 2 systems control reach, hand elevation, hand lateral position, and hand orientation (pitch, yaw, roll). However, in this demo the first three (reach, elevation, lateral) are now controlled by Level 3 instead of sliders.
+          </p>
+
+          <h3>Level 3: Target Tracking (3 Systems) — NEW!</h3>
+          <p>
+            Three new control systems at Level 3 perceive the spatial relationship between the fingertip and the target:
+          </p>
+
+          <div class="level2-list">
+            <ol>
+              <li>
+                <strong>Target X Error</strong> — Distance between fingertip and target in X direction
+                <div class="equation-small">
+                  X_error = fingertip.x - target.x
+                </div>
+              </li>
+              <li>
+                <strong>Target Y Error</strong> — Vertical distance between fingertip and target
+                <div class="equation-small">
+                  Y_error = fingertip.y - target.y
+                </div>
+              </li>
+              <li>
+                <strong>Target Z Error</strong> — Horizontal (depth) distance between fingertip and target
+                <div class="equation-small">
+                  Z_error = fingertip.z - target.z
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <h3>How Level 3 Controls Level 2</h3>
+          <p>
+            Each Level 3 system tries to reduce the distance between fingertip and target in one dimension. The error signals adjust Level 2 reference signals:
+          </p>
+          <ul>
+            <li><strong>X Error</strong> → adjusts Reach reference (fingertip moves forward/back)</li>
+            <li><strong>Y Error</strong> → adjusts Hand Elevation reference (fingertip moves up/down)</li>
+            <li><strong>Z Error</strong> → adjusts Hand Lateral reference (fingertip moves left/right)</li>
+          </ul>
+          <p>
+            The Level 3 reference signals are all zero (meaning "no error"), so the system continuously works to keep the fingertip aligned with the target.
+          </p>
+        </div>
+      </details>
+
+      <!-- Visual Control -->
+      <details class="collapsible-section">
+        <summary>Controlling Visual Relationships</summary>
+        <div class="section-content">
+          <h3>A Third Layer of Abstraction</h3>
+          <p>
+            In Demo 8-2, you controlled the arm's spatial position directly using sliders. In this demo, Level 2 spatial controls are now being used by Level 3 to control an even higher-level perception: <strong>the relationship between the fingertip and an independent object</strong>.
+          </p>
+          <p>
+            This demonstrates how hierarchical control can build up layers of abstraction:
+          </p>
+          <ol>
+            <li>Level 1 controls joint angles</li>
+            <li>Level 2 controls spatial positions and orientations</li>
+            <li>Level 3 controls relationships to external objects</li>
+          </ol>
+
+          <h3>No Calculation Required</h3>
+          <p>
+            The arm doesn't "calculate" how to reach the target. It simply perceives the distance between fingertip and target in three dimensions, and reduces those distances through negative feedback. The complex coordinated motion emerges automatically from the nested control loops.
+          </p>
+
+          <h3>Still No Inverse Kinematics</h3>
+          <p>
+            Just as Demo 8-2 avoided inverse kinematics, this three-level system also requires no kinematic calculations. Each level simply:
+          </p>
+          <ul>
+            <li>Perceives a variable</li>
+            <li>Compares it to a reference</li>
+            <li>Outputs to reduce the error</li>
+          </ul>
+          <p>
+            The entire tracking behavior emerges from three nested layers of this simple pattern.
+          </p>
+        </div>
+      </details>
+
+      <!-- Experiment Suggestions -->
+      <details class="collapsible-section">
+        <summary>Experiments to Try</summary>
+        <div class="section-content">
+          <ol class="experiment-list">
+            <li>
+              <strong>Move the target:</strong> Click and drag on the blue-green target control pad to move the target laterally and vertically. Use the Target Z slider to move it in depth. Watch the arm track smoothly.
+            </li>
+            <li>
+              <strong>Hand orientation:</strong> While the arm is tracking, adjust Hand Pitch, Yaw, or Roll. Notice that you can change how the hand is oriented while it continues tracking the target.
+            </li>
+            <li>
+              <strong>Rapid movements:</strong> Move the target quickly to different positions. The arm will chase it, demonstrating the dynamic response of the control hierarchy.
+            </li>
+            <li>
+              <strong>Circular motion:</strong> Move the target in a circle. The fingertip traces a circular path, showing continuous tracking.
+            </li>
+            <li>
+              <strong>Extreme positions:</strong> Move the target to the edges of its range. You'll find limits where the arm can no longer reach or where joint limits prevent further movement.
+            </li>
+            <li>
+              <strong>View angle:</strong> Rotate the view to see the tracking from different perspectives. Verify that the fingertip truly stays aligned with the target in 3D space.
+            </li>
+          </ol>
+        </div>
+      </details>
+
+      <!-- Canvas Displays -->
+      <div class="canvas-section">
+        <h3>3D Arm Visualization</h3>
+        <canvas id="arm-canvas" width="800" height="600"></canvas>
+        <div class="canvas-caption">The arm tracks the green triangle target in 3D space</div>
+      </div>
+
+    </div>
+
+    <!-- Control Panel -->
+    <div class="control-panel">
+      <h2>Controls</h2>
+
+      <!-- Action Buttons -->
+      <div class="control-section">
+        <h3>Actions</h3>
+        <div class="button-group">
+          <button id="run-btn" class="control-btn primary">RUN</button>
+          <button id="pause-btn" class="control-btn">PAUSE</button>
+          <button id="reset-btn" class="control-btn">RESET</button>
+        </div>
+      </div>
+
+      <!-- Level 3 Controls: Target Position -->
+      <div class="control-section">
+        <h3>Level 3: Target Position</h3>
+
+        <div class="target-control-label">Target X and Y</div>
+        <canvas id="target-pad" width="200" height="200"></canvas>
+        <div class="canvas-caption-small">Click and drag to move target</div>
+
+        <label>
+          Target Z (depth): <span id="target-z-value">275</span>
+          <input type="range" id="target-z-slider" min="200" max="350" value="275" step="1">
+        </label>
+      </div>
+
+      <!-- Level 2 Controls: Hand Orientation -->
+      <div class="control-section">
+        <h3>Level 2: Hand Orientation</h3>
+
+        <label>
+          Hand Pitch: <span id="hand-pitch-value">0</span>
+          <input type="range" id="hand-pitch-slider" min="-20" max="20" value="0" step="1">
+        </label>
+
+        <label>
+          Hand Yaw: <span id="hand-yaw-value">0</span>
+          <input type="range" id="hand-yaw-slider" min="-20" max="20" value="0" step="1">
+        </label>
+
+        <label>
+          Hand Roll: <span id="hand-roll-value">0.0</span>
+          <input type="range" id="hand-roll-slider" min="-1.57" max="1.57" value="0" step="0.01">
+        </label>
+      </div>
+
+      <!-- Level 1 Direct Control (example) -->
+      <div class="control-section">
+        <h3>Level 1: Direct Joint Control</h3>
+
+        <label>
+          Shoulder Roll: <span id="shoulder-roll-value">0.0</span>
+          <input type="range" id="shoulder-roll-slider" min="-1.57" max="1.57" value="0" step="0.01">
+        </label>
+      </div>
+
+      <!-- View Controls -->
+      <div class="control-section">
+        <h3>View Rotation</h3>
+
+        <label>
+          Rotate Horizontal: <span id="view-h-value">0</span>°
+          <input type="range" id="view-h-slider" min="-180" max="180" value="0" step="1">
+        </label>
+
+        <label>
+          Rotate Vertical: <span id="view-v-value">0</span>°
+          <input type="range" id="view-v-slider" min="-90" max="90" value="0" step="1">
+        </label>
+      </div>
+
+      <!-- Gain Controls -->
+      <div class="control-section">
+        <h3>Level 1 Control Gains</h3>
+
+        <label>
+          Ko (Position): <span id="ko-value">40.0</span>
+          <input type="range" id="ko-slider" min="10" max="100" value="40" step="1">
+        </label>
+
+        <label>
+          Kv (Velocity): <span id="kv-value">0.8</span>
+          <input type="range" id="kv-slider" min="0.1" max="2.0" value="0.8" step="0.1">
+        </label>
+
+        <label>
+          Kd (Damping): <span id="kd-value">1.2</span>
+          <input type="range" id="kd-slider" min="0.1" max="3.0" value="1.2" step="0.1">
+        </label>
+
+        <button id="gain-reset-btn" class="control-btn secondary">Reset Gains to Default</button>
+      </div>
+
+      <!-- Statistics Display -->
+      <div class="stats-display">
+        <h3>Statistics</h3>
+        <div class="stat-row">
+          <span class="stat-label">Status:</span>
+          <span class="stat-value" id="status-text">Ready</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Iterations:</span>
+          <span class="stat-value" id="iters-value">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Target X:</span>
+          <span class="stat-value" id="target-x-value">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Target Y:</span>
+          <span class="stat-value" id="target-y-value">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Target Z:</span>
+          <span class="stat-value" id="target-z-display">275</span>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script src="../../js/three.js"></script>
+  <script src="demo10.js"></script>
+</body>
+</html>

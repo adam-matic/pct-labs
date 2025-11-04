@@ -1,0 +1,608 @@
+/**
+ * Demo 8-2: Coordination - Mobile-First Responsive Styles
+ * Hierarchical control without inverse kinematics
+ */
+
+/* ===== RESET & BASE STYLES ===== */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  line-height: 1.6;
+  color: #333;
+  background-color: #f5f5f5;
+}
+
+/* ===== DEMO CONTAINER ===== */
+.demo-container {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 10px;
+}
+
+/* ===== MAIN CONTENT ===== */
+.main-content {
+  padding: 15px;
+}
+
+.main-content h1 {
+  font-size: 24px;
+  margin-bottom: 5px;
+  color: #2c3e50;
+}
+
+.main-content h2 {
+  font-size: 18px;
+  margin-top: 0;
+  margin-bottom: 20px;
+  color: #7f8c8d;
+  font-weight: normal;
+}
+
+/* ===== INTRODUCTION SECTION ===== */
+.intro-section {
+  background-color: #e1f5fe;
+  border-left: 4px solid #2196F3;
+  padding: 15px;
+  margin-bottom: 20px;
+  border-radius: 4px;
+}
+
+.intro-section p {
+  margin: 0 0 12px 0;
+}
+
+.intro-section ul {
+  margin: 10px 0;
+  padding-left: 25px;
+}
+
+.intro-section p:last-child {
+  margin-bottom: 0;
+}
+
+/* ===== COLLAPSIBLE SECTIONS ===== */
+.collapsible-section {
+  background-color: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  margin-bottom: 15px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.collapsible-section summary {
+  padding: 15px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  user-select: none;
+  list-style: none;
+  background-color: #f9f9f9;
+  border-radius: 8px 8px 0 0;
+  transition: background-color 0.2s;
+}
+
+.collapsible-section summary::-webkit-details-marker {
+  display: none;
+}
+
+.collapsible-section summary::before {
+  content: '▶ ';
+  display: inline-block;
+  transition: transform 0.2s;
+}
+
+.collapsible-section[open] summary::before {
+  transform: rotate(90deg);
+}
+
+.collapsible-section summary:hover {
+  background-color: #ebebeb;
+}
+
+.section-content {
+  padding: 20px;
+  line-height: 1.7;
+}
+
+.section-content h3 {
+  margin-top: 20px;
+  margin-bottom: 12px;
+  color: #2c3e50;
+  font-size: 16px;
+}
+
+.section-content h4 {
+  margin-top: 15px;
+  margin-bottom: 10px;
+  color: #34495e;
+  font-size: 15px;
+}
+
+.section-content p {
+  margin: 12px 0;
+}
+
+.section-content ul,
+.section-content ol {
+  margin: 12px 0;
+  padding-left: 25px;
+}
+
+.section-content li {
+  margin: 8px 0;
+}
+
+/* ===== JOINT LIST ===== */
+.joint-list {
+  margin: 20px 0;
+}
+
+.joint-category {
+  margin-bottom: 20px;
+  padding: 15px;
+  background-color: #f9f9f9;
+  border-radius: 6px;
+  border-left: 3px solid #2196F3;
+}
+
+.joint-category h4 {
+  margin-top: 0;
+  color: #1565c0;
+}
+
+.joint-category ul,
+.joint-category ol {
+  margin: 10px 0 0 0;
+}
+
+.joint-category li {
+  margin: 6px 0;
+}
+
+/* ===== LEVEL 2 LIST ===== */
+.level2-list {
+  margin: 20px 0;
+}
+
+.level2-list > ol > li {
+  margin: 15px 0;
+  padding: 15px;
+  background-color: #e3f2fd;
+  border-left: 4px solid #2196F3;
+  border-radius: 6px;
+}
+
+.level2-list strong {
+  color: #1565c0;
+  font-size: 16px;
+}
+
+.equation-small {
+  margin: 8px 0 0 0;
+  padding: 10px;
+  background-color: #fff;
+  border: 1px solid #90caf9;
+  border-radius: 4px;
+  font-family: 'Times New Roman', serif;
+  font-size: 14px;
+  text-align: center;
+}
+
+/* ===== EQUATION DISPLAY ===== */
+.equation {
+  background-color: #fff;
+  border: 2px solid #2196F3;
+  padding: 15px;
+  margin: 20px 0;
+  text-align: center;
+  font-family: 'Times New Roman', serif;
+  font-size: 16px;
+  border-radius: 6px;
+}
+
+/* ===== EXPERIMENT LIST ===== */
+.experiment-list {
+  counter-reset: exp-counter;
+  list-style: none;
+  padding-left: 0;
+}
+
+.experiment-list > li {
+  counter-increment: exp-counter;
+  margin: 15px 0;
+  padding: 15px;
+  background-color: #fff9c4;
+  border-left: 4px solid #fbc02d;
+  border-radius: 4px;
+}
+
+.experiment-list > li::before {
+  content: counter(exp-counter) ". ";
+  font-weight: bold;
+  color: #f57f17;
+}
+
+/* ===== CANVAS SECTIONS ===== */
+.canvas-section {
+  margin: 30px 0;
+  padding: 20px;
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.canvas-section h3 {
+  margin-top: 0;
+  margin-bottom: 15px;
+  font-size: 18px;
+  color: #2c3e50;
+}
+
+.canvas-section canvas {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  border: 2px solid #333;
+  border-radius: 8px;
+  background-color: #f0f0f0;
+  touch-action: none;
+}
+
+#arm-canvas {
+  background-color: #c8e6c9; /* Light green */
+}
+
+.canvas-caption {
+  margin-top: 10px;
+  font-size: 14px;
+  color: #666;
+  text-align: center;
+  font-style: italic;
+}
+
+/* ===== CONTROL PANEL ===== */
+.control-panel {
+  padding: 15px;
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.control-panel h2 {
+  margin-top: 0;
+  margin-bottom: 20px;
+  font-size: 22px;
+  color: #2c3e50;
+  text-align: center;
+  border-bottom: 2px solid #2196F3;
+  padding-bottom: 10px;
+}
+
+/* ===== CONTROL SECTIONS ===== */
+.control-section {
+  background-color: #f9f9f9;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 15px;
+  margin-bottom: 15px;
+}
+
+.control-section h3 {
+  margin-top: 0;
+  margin-bottom: 15px;
+  font-size: 16px;
+  color: #2c3e50;
+}
+
+.control-section label {
+  display: block;
+  margin: 12px 0;
+  font-size: 15px;
+}
+
+.control-section label span {
+  display: inline-block;
+  min-width: 80px;
+  font-weight: bold;
+  color: #2196F3;
+}
+
+/* ===== RANGE SLIDERS ===== */
+input[type="range"] {
+  width: 100%;
+  height: 8px;
+  margin: 10px 0;
+  background: #ddd;
+  border-radius: 4px;
+  outline: none;
+  -webkit-appearance: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  background: #2196F3;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid #1565c0;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  background: #2196F3;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid #1565c0;
+}
+
+input[type="range"]:focus::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.3);
+}
+
+/* ===== BUTTONS ===== */
+.button-group {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.control-btn {
+  flex: 1;
+  min-width: 100px;
+  height: 50px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  background-color: #ffffff;
+  border: 2px solid #333;
+  border-radius: 8px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: all 0.2s ease;
+}
+
+.control-btn:hover {
+  background-color: #f0f0f0;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.control-btn:active {
+  transform: translateY(0);
+  background-color: #e0e0e0;
+}
+
+.control-btn.primary {
+  background-color: #2196F3;
+  color: white;
+  border-color: #1565c0;
+}
+
+.control-btn.primary:hover {
+  background-color: #1976D2;
+}
+
+.control-btn.secondary {
+  background-color: #ff9800;
+  color: white;
+  border-color: #f57c00;
+  width: 100%;
+  margin-top: 5px;
+}
+
+.control-btn.secondary:hover {
+  background-color: #fb8c00;
+}
+
+/* ===== STATISTICS DISPLAY ===== */
+.stats-display {
+  background-color: #263238;
+  color: #ecf0f1;
+  border: 2px solid #37474f;
+  border-radius: 8px;
+  padding: 20px;
+  margin-top: 20px;
+}
+
+.stats-display h3 {
+  margin-top: 0;
+  margin-bottom: 15px;
+  font-size: 18px;
+  color: #2196F3;
+  text-align: center;
+  border-bottom: 1px solid #37474f;
+  padding-bottom: 10px;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid #37474f;
+  font-size: 15px;
+}
+
+.stat-row:last-child {
+  border-bottom: none;
+}
+
+.stat-label {
+  font-weight: 600;
+  color: #b0bec5;
+}
+
+.stat-value {
+  font-size: 18px;
+  font-weight: bold;
+  color: #2196F3;
+  min-width: 80px;
+  text-align: right;
+  font-family: 'Courier New', monospace;
+}
+
+/* ===== TABLET LAYOUT (768px+) ===== */
+@media (min-width: 768px) {
+  .demo-container {
+    padding: 20px;
+  }
+
+  .main-content h1 {
+    font-size: 32px;
+  }
+
+  .main-content h2 {
+    font-size: 22px;
+  }
+
+  .collapsible-section summary {
+    font-size: 20px;
+    padding: 18px;
+  }
+
+  .section-content {
+    padding: 25px;
+  }
+
+  .section-content h3 {
+    font-size: 18px;
+  }
+
+  .control-btn {
+    font-size: 17px;
+    height: 55px;
+  }
+}
+
+/* ===== DESKTOP LAYOUT (1024px+) ===== */
+@media (min-width: 1024px) {
+  .demo-container {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    gap: 30px;
+    align-items: start;
+  }
+
+  .main-content {
+    grid-column: 1;
+  }
+
+  .control-panel {
+    grid-column: 2;
+    position: sticky;
+    top: 20px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+  }
+
+  .canvas-section canvas {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+}
+
+/* ===== WIDE DESKTOP (1400px+) ===== */
+@media (min-width: 1400px) {
+  .demo-container {
+    grid-template-columns: 1fr 480px;
+    gap: 40px;
+  }
+
+  .canvas-section canvas {
+    max-width: 900px;
+  }
+}
+
+/* ===== ACCESSIBILITY ===== */
+@media (prefers-reduced-motion: reduce) {
+  .control-btn,
+  .collapsible-section summary {
+    transition: none;
+  }
+}
+
+/* Focus styles for keyboard navigation */
+.control-btn:focus,
+input[type="range"]:focus {
+  outline: 3px solid #2196F3;
+  outline-offset: 2px;
+}
+
+/* ===== PRINT STYLES ===== */
+@media print {
+  .control-panel {
+    display: none;
+  }
+
+  .canvas-section canvas {
+    border: 1px solid #000;
+    page-break-inside: avoid;
+  }
+
+  .collapsible-section {
+    page-break-inside: avoid;
+  }
+}
+
+/* ===== DARK MODE SUPPORT ===== */
+@media (prefers-color-scheme: dark) {
+  body {
+    background-color: #1a1a1a;
+    color: #e0e0e0;
+  }
+
+  .collapsible-section {
+    background-color: #2a2a2a;
+    border-color: #444;
+  }
+
+  .collapsible-section summary {
+    background-color: #333;
+    color: #e0e0e0;
+  }
+
+  .collapsible-section summary:hover {
+    background-color: #3a3a3a;
+  }
+
+  .section-content {
+    color: #e0e0e0;
+  }
+
+  .canvas-section {
+    background-color: #2a2a2a;
+  }
+
+  .control-panel,
+  .control-section {
+    background-color: #2a2a2a;
+    border-color: #444;
+  }
+
+  .intro-section {
+    background-color: #1a3a4a;
+    border-left-color: #2196F3;
+    color: #e0e0e0;
+  }
+
+  .joint-category,
+  .level2-list > ol > li {
+    background-color: #2a2a2a;
+  }
+
+  .equation,
+  .equation-small {
+    background-color: #2a2a2a;
+    color: #e0e0e0;
+    border-color: #2196F3;
+  }
+}

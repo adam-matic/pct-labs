@@ -1,0 +1,266 @@
+/* Responsive container for Live Block */
+
+#main_frame {
+  width: 100%;
+  max-width: 800px;
+  margin: 20px auto;
+  padding: 0 20px;
+  box-sizing: border-box;
+}
+
+/* Mode Toggle Buttons */
+.mode-toggle {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.mode-btn {
+  padding: 10px 24px;
+  font-size: 16px;
+  font-family: inherit;
+  border: 2px solid var(--text-primary);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  cursor: pointer;
+  border-radius: 5px;
+  transition: all 0.3s ease;
+  font-weight: 500;
+}
+
+.mode-btn:hover {
+  background: var(--bg-tertiary);
+}
+
+.mode-btn.active {
+  background: var(--text-primary);
+  color: var(--bg-secondary);
+}
+
+#export-svg-btn {
+  border-color: var(--link-color);
+  color: var(--link-color);
+}
+
+#export-svg-btn:hover {
+  background: var(--link-color);
+  color: var(--bg-secondary);
+}
+
+/* Diagram Container */
+#diagram-container {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 30px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Responsive SVG styling */
+.responsive-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+#diagram {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Content Container */
+#content-container {
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+/* Content Sections */
+.content-section {
+  margin-bottom: 40px;
+  line-height: 1.7;
+}
+
+.content-section h2 {
+  color: var(--text-primary);
+  font-size: 24px;
+  margin-bottom: 16px;
+  border-bottom: 2px solid var(--link-color);
+  padding-bottom: 8px;
+}
+
+.content-section h3 {
+  color: var(--text-primary);
+  font-size: 20px;
+  margin-bottom: 12px;
+}
+
+.content-section h4 {
+  color: var(--text-primary);
+  font-size: 16px;
+  margin-top: 20px;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.content-section p {
+  margin-bottom: 12px;
+  font-size: 15px;
+  color: var(--text-primary);
+}
+
+.content-section ul,
+.content-section ol {
+  margin-bottom: 16px;
+  padding-left: 28px;
+}
+
+.content-section li {
+  margin-bottom: 8px;
+  line-height: 1.6;
+}
+
+/* Highlighted text */
+.highlight {
+  background: var(--interact-bg);
+  border-left: 4px solid var(--link-color);
+  padding: 12px 16px;
+  margin: 16px 0;
+  border-radius: 4px;
+  color: var(--text-primary);
+}
+
+/* Experiment Sections */
+.experiment-section {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 24px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+.experiment-section h3 {
+  color: var(--text-primary);
+  margin-top: 0;
+  margin-bottom: 16px;
+  font-size: 18px;
+}
+
+.experiment-section ol {
+  margin-bottom: 16px;
+}
+
+.experiment-section li {
+  margin-bottom: 10px;
+  font-size: 15px;
+}
+
+.experiment-section .note {
+  background: var(--interact-bg);
+  border-left: 4px solid var(--link-color);
+  padding: 10px 14px;
+  margin-top: 16px;
+  margin-bottom: 0;
+  font-style: italic;
+  font-size: 14px;
+  border-radius: 4px;
+  color: var(--text-primary);
+}
+
+/* Parameter Explanations */
+.parameter-explanation {
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.parameter-explanation:last-child {
+  border-bottom: none;
+}
+
+.parameter-explanation h4 {
+  color: var(--link-color);
+  margin-top: 0;
+}
+
+/* Mobile-specific adjustments */
+@media (max-width: 768px) {
+  #main_frame {
+    max-width: 100%;
+    padding: 0 10px;
+  }
+
+  .mode-btn {
+    padding: 8px 16px;
+    font-size: 14px;
+  }
+
+  .content-section h2 {
+    font-size: 20px;
+  }
+
+  .content-section h3 {
+    font-size: 18px;
+  }
+
+  .experiment-section {
+    padding: 16px;
+  }
+
+  /* Increase touch target sizes on mobile */
+  svg text {
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+  }
+}
+
+@media (max-width: 480px) {
+  #main_frame {
+    padding: 0 5px;
+  }
+
+  .mode-toggle {
+    flex-direction: row;
+    gap: 8px;
+  }
+
+  .mode-btn {
+    flex: 1;
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  .content-section {
+    margin-bottom: 30px;
+  }
+
+  .content-section h2 {
+    font-size: 18px;
+  }
+
+  .experiment-section h3 {
+    font-size: 16px;
+  }
+}
+
+/* Print styles */
+@media print {
+  .mode-toggle {
+    display: none;
+  }
+
+  #diagram-container {
+    border: 1px solid #000;
+    page-break-inside: avoid;
+  }
+
+  .experiment-section {
+    page-break-inside: avoid;
+  }
+}

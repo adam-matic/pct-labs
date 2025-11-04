@@ -63,25 +63,43 @@ function parameter(snap_scr, opts) {
     cursor: 'col-resize'
   });
 
+  // Get CSS variable colors for dark mode support
+  var interactBg = getComputedStyle(document.body).getPropertyValue('--interact-bg').trim() || '#e3f2fd';
+  var interactHover = getComputedStyle(document.body).getPropertyValue('--interact-hover').trim() || '#bbdefb';
+
+  // Calculate width based on maximum possible text length
+  function calcTextWidth(num) {
+    var str = num.toFixed(2);
+    var numChars = str.length; // includes minus sign, digits, and decimal point
+    // Approximate character width as 0.6 * font-size (13px default)
+    return numChars * 13 * 0.6;
+  }
+
+  var minWidth = calcTextWidth(p.min);
+  var maxWidth = calcTextWidth(p.max);
+  var textWidth = Math.max(minWidth, maxWidth);
+  var padding = 4;
+  var bgWidth = textWidth + (padding * 2);
+
   // Add background rect for visual indicator
-  var bg = snap_scr.rect(p.x + 75 - 30, p.y + 5, 35, 16, 3).attr({
-    fill: '#e3f2fd',
+  var bg = snap_scr.rect(p.x + 75 - bgWidth, p.y + 5, bgWidth + 2, 16, 3).attr({
+    fill: interactBg,
     stroke: 'none'
   });
   bg.insertBefore(t); // Place behind text
 
   // Hover/touch feedback
   t.node.addEventListener('mouseenter', function() {
-    bg.attr({fill: '#bbdefb'});
+    bg.attr({fill: interactHover});
   });
   t.node.addEventListener('mouseleave', function() {
-    bg.attr({fill: '#e3f2fd'});
+    bg.attr({fill: interactBg});
   });
   bg.node.addEventListener('mouseenter', function() {
-    bg.attr({fill: '#bbdefb'});
+    bg.attr({fill: interactHover});
   });
   bg.node.addEventListener('mouseleave', function() {
-    bg.attr({fill: '#e3f2fd'});
+    bg.attr({fill: interactBg});
   });
 
   function sq(x) {
@@ -909,25 +927,43 @@ function eq_parameter(snap_scr, opts) {
 
   p.number = snap_scr.text(p.x + 20, p.y + 20, p.value.toFixed(2)).attr(o);
 
+  // Get CSS variable colors for dark mode support
+  var interactBg = getComputedStyle(document.body).getPropertyValue('--interact-bg').trim() || '#e3f2fd';
+  var interactHover = getComputedStyle(document.body).getPropertyValue('--interact-hover').trim() || '#bbdefb';
+
+  // Calculate width based on maximum possible text length
+  function calcTextWidth(num) {
+    var str = num.toFixed(2);
+    var numChars = str.length; // includes minus sign, digits, and decimal point
+    // Approximate character width as 0.6 * font-size (13px default)
+    return numChars * 13 * 0.6;
+  }
+
+  var minWidth = calcTextWidth(p.min);
+  var maxWidth = calcTextWidth(p.max);
+  var textWidth = Math.max(minWidth, maxWidth);
+  var padding = 4;
+  var bgWidth = textWidth + (padding * 2);
+
   // Add background rect for visual indicator
-  var bg = snap_scr.rect(p.x + 20 - 30, p.y + 7, 35, 16, 3).attr({
-    fill: '#e3f2fd',
+  var bg = snap_scr.rect(p.x + 20 - bgWidth, p.y + 7, bgWidth + 2, 16, 3).attr({
+    fill: interactBg,
     stroke: 'none'
   });
   bg.insertBefore(p.number); // Place behind text
 
   // Hover/touch feedback
   p.number.node.addEventListener('mouseenter', function() {
-    bg.attr({fill: '#bbdefb'});
+    bg.attr({fill: interactHover});
   });
   p.number.node.addEventListener('mouseleave', function() {
-    bg.attr({fill: '#e3f2fd'});
+    bg.attr({fill: interactBg});
   });
   bg.node.addEventListener('mouseenter', function() {
-    bg.attr({fill: '#bbdefb'});
+    bg.attr({fill: interactHover});
   });
   bg.node.addEventListener('mouseleave', function() {
-    bg.attr({fill: '#e3f2fd'});
+    bg.attr({fill: interactBg});
   });
 
   function lim(num) {

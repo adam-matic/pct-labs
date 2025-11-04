@@ -583,46 +583,17 @@ input[type="text"] {
 
 /* Dark mode SVG elements - make lines, arrows, and strokes white */
 /* Target all SVG elements and override black/default strokes to white */
-body.dark-mode svg line,
-body.dark-mode svg polyline,
-body.dark-mode svg circle,
-body.dark-mode svg rect[fill="none"],
-body.dark-mode svg path {
+/* Note: polyline and path are excluded because they use inline styles for colored signal lines */
+body.dark-mode svg line:not([style*="stroke"]),
+body.dark-mode svg circle:not([style*="stroke"]),
+body.dark-mode svg rect[fill="none"]:not([style*="stroke"]) {
   stroke: white !important;
 }
 
-/* Make SVG text white in dark mode */
-body.dark-mode svg text {
+/* Make SVG text white in dark mode, except those with inline style colors */
+body.dark-mode svg text:not([style*="fill"]):not([fill]) {
   fill: white !important;
 }
 
-/* Preserve colored elements (signal lines in plots) */
-body.dark-mode svg line[stroke="orange"],
-body.dark-mode svg line[stroke="purple"],
-body.dark-mode svg line[stroke="blue"],
-body.dark-mode svg line[stroke="red"],
-body.dark-mode svg line[stroke="green"],
-body.dark-mode svg line[stroke="cyan"],
-body.dark-mode svg line[stroke="magenta"],
-body.dark-mode svg line[stroke="yellow"],
-body.dark-mode svg path[stroke="orange"],
-body.dark-mode svg path[stroke="purple"],
-body.dark-mode svg path[stroke="blue"],
-body.dark-mode svg path[stroke="red"],
-body.dark-mode svg path[stroke="green"],
-body.dark-mode svg path[stroke="cyan"],
-body.dark-mode svg path[stroke="magenta"],
-body.dark-mode svg path[stroke="yellow"],
-body.dark-mode svg text[fill="orange"],
-body.dark-mode svg text[fill="purple"],
-body.dark-mode svg text[fill="blue"],
-body.dark-mode svg text[fill="red"],
-body.dark-mode svg text[fill="green"],
-body.dark-mode svg text[stroke="orange"],
-body.dark-mode svg text[stroke="purple"],
-body.dark-mode svg text[stroke="blue"],
-body.dark-mode svg text[stroke="red"],
-body.dark-mode svg text[stroke="green"] {
-  stroke: attr(stroke) !important;
-  fill: attr(fill) !important;
-}
+/* Note: Colored signal lines are now preserved by excluding elements with inline styles or attributes
+   from the blanket white override above. No additional rules needed. */

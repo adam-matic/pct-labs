@@ -1,0 +1,231 @@
+/* Demo 5 - LiveThree Multidimensional Control */
+
+/* Main container */
+#main_frame {
+  width: 100%;
+  max-width: 800px;
+  margin: 20px auto;
+  padding: 0 20px;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+#main_frame h2 {
+  margin-top: 30px;
+  color: var(--text-primary);
+  border-bottom: 2px solid var(--link-color);
+  padding-bottom: 8px;
+}
+
+#main_frame h3 {
+  margin-top: 25px;
+  color: var(--text-primary);
+  font-size: 20px;
+}
+
+#main_frame ul, #main_frame ol {
+  line-height: 1.6;
+  color: var(--text-primary);
+}
+
+#main_frame p {
+  color: var(--text-primary);
+  line-height: 1.7;
+}
+
+#main_frame pre {
+  overflow-x: auto;
+  font-family: 'Courier New', monospace;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+  padding: 15px;
+}
+
+#main_frame blockquote {
+  line-height: 1.6;
+  background: var(--bg-tertiary);
+  border-left: 4px solid var(--link-color);
+  padding: 15px;
+  margin: 20px 0;
+  font-style: italic;
+  color: var(--text-primary);
+  border-radius: 4px;
+}
+
+/* Control buttons */
+.mode-btn {
+  padding: 10px 24px;
+  font-size: 16px;
+  font-family: inherit;
+  border: 2px solid var(--text-primary);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  cursor: pointer;
+  border-radius: 5px;
+  transition: all 0.3s ease;
+  font-weight: 500;
+}
+
+.mode-btn:hover {
+  background: var(--bg-tertiary);
+}
+
+.mode-btn:active {
+  background: var(--text-primary);
+  color: var(--bg-secondary);
+}
+
+/* Diagram container */
+#diagram-container {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Plot container */
+#plot-container {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 30px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+#plot-container h3 {
+  color: var(--text-primary);
+  font-size: 16px;
+  margin-top: 0;
+  margin-bottom: 10px;
+}
+
+/* Responsive SVG styling */
+.responsive-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+#diagram {
+  max-width: 100%;
+  height: auto;
+  min-height: 400px;
+}
+
+#plot-svg {
+  max-width: 100%;
+  height: auto;
+  min-height: 350px;
+}
+
+/* Highlight important information */
+strong {
+  color: var(--link-color);
+  font-weight: 600;
+}
+
+/* Mobile-specific adjustments */
+@media (max-width: 768px) {
+  #main_frame {
+    max-width: 100%;
+    padding: 0 10px;
+  }
+
+  .mode-btn {
+    padding: 8px 16px;
+    font-size: 14px;
+  }
+
+  #main_frame h2 {
+    font-size: 20px;
+  }
+
+  #main_frame h3 {
+    font-size: 18px;
+  }
+
+  #diagram {
+    min-height: 300px;
+  }
+
+  #plot-svg {
+    min-height: 250px;
+  }
+
+  /* Increase touch target sizes on mobile */
+  svg text {
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+  }
+}
+
+@media (max-width: 480px) {
+  #main_frame {
+    padding: 0 5px;
+  }
+
+  .mode-btn {
+    padding: 8px 12px;
+    font-size: 13px;
+    margin: 5px;
+  }
+
+  #main_frame h2 {
+    font-size: 18px;
+  }
+
+  #main_frame h3 {
+    font-size: 16px;
+  }
+
+  #main_frame p {
+    font-size: 14px;
+  }
+
+  #diagram {
+    min-height: 250px;
+  }
+
+  #plot-svg {
+    min-height: 200px;
+  }
+}
+
+/* Print styles */
+@media print {
+  .mode-btn {
+    display: none;
+  }
+
+  #diagram-container,
+  #plot-container {
+    border: 1px solid #000;
+    page-break-inside: avoid;
+  }
+
+  svg {
+    max-width: 100%;
+  }
+}
+
+/* Dark mode specific tweaks */
+body.dark-mode #diagram-container,
+body.dark-mode #plot-container {
+  background: var(--bg-secondary);
+  border-color: #444;
+}
+
+body.dark-mode svg text {
+  fill: var(--text-primary);
+}
+
+body.dark-mode svg line {
+  stroke: #555;
+}

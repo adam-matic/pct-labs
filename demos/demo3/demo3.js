@@ -61,6 +61,10 @@ var Demo3 = (function () {
   start_button = lib.$("start-button");
   counter = 0;
 
+  var save_button = lib.$("save-button");
+  var load_button = lib.$("load-button");
+  var load_file_input = lib.$("load-file-input");
+
 
   function get_counter_text(c) {
     var t = "";
@@ -92,18 +96,18 @@ var Demo3 = (function () {
   user = {
     cursor: sig('green'),
     target: sig('red'),
-    distance: sig('black')
+    distance: sig('orange')
   };
   model = {
     'model curs': sig('blue'),
     target: sig('red'),
-    distance: sig('black')
+    distance: sig('orange')
   }
 
   var comparison = {
     'cursor': sig('green'),
     'model curs': sig('blue'),
-    'difference': sig('gray')
+    'difference': sig('purple')
   }
 
   var plot1 = lib.svg_plot('plot1', user, plot_options);
@@ -157,9 +161,119 @@ var Demo3 = (function () {
         plot1.new_plot(user);
         run_model();
         window.user = user;
+        save_button.style.display = 'inline-block';
       }
     }
   }
+
+
+  // Save tracking run to JSON file
+  save_button.onclick = function () {
+    if (user.cursor.data.length < max_data) {
+      alert("No tracking data to save. Please complete a run first.");
+      return;
+    }
+
+    var save_data = {
+      version: "1.0",
+      timestamp: new Date().toISOString(),
+      difficulty: difficulty,
+      user: {
+        cursor: user.cursor.data,
+        target: user.target.data,
+        distance: user.distance.data
+      },
+      params: {
+        Ko: params.Ko,
+        delay: params.delay,
+        ref: params.ref,
+        damping: params.damping
+      },
+      rms: {
+        tracking: lib.rmse(user.distance.data, 600),
+        cursorModel: lib.$('cursor-model-rms').innerHTML,
+        modelTracking: lib.$('model-tracking-rms').innerHTML
+      }
+    };
+
+    var json_str = JSON.stringify(save_data, null, 2);
+    var blob = new Blob([json_str], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    var date_str = new Date().toISOString().slice(0, 19).replace(/:/g, '-');
+    a.href = url;
+    a.download = 'tracking-run-' + date_str + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  // Load tracking run from JSON file
+  load_button.onclick = function () {
+    load_file_input.click();
+  };
+
+  load_file_input.onchange = function (e) {
+    var file = e.target.files[0];
+    if (!file) return;
+
+    var reader = new FileReader();
+    reader.onload = function (event) {
+      try {
+        var load_data = JSON.parse(event.target.result);
+
+        // Validate data
+        if (!load_data.user || !load_data.user.cursor || !load_data.user.target) {
+          alert("Invalid tracking data file.");
+          return;
+        }
+
+        // Load difficulty
+        if (load_data.difficulty) {
+          difficulty = load_data.difficulty;
+          lib.$("dif-one").checked = (difficulty === 1);
+          lib.$("dif-two").checked = (difficulty === 2);
+          lib.$("dif-three").checked = (difficulty === 3);
+          lib.$("dif-four").checked = (difficulty === 4);
+          lib.$("dif-five").checked = (difficulty === 5);
+        }
+
+        // Load user data
+        user.cursor.data = load_data.user.cursor;
+        user.target.data = load_data.user.target;
+        user.distance.data = load_data.user.distance;
+
+        // Load params if available
+        if (load_data.params) {
+          params.Ko = load_data.params.Ko;
+          params.delay = load_data.params.delay;
+          params.ref = load_data.params.ref;
+          params.damping = load_data.params.damping;
+
+          pko.update(params.Ko);
+          pref.update(params.ref);
+          pdel.update(params.delay);
+          pdamp.update(params.damping);
+        }
+
+        // Update plots and analysis
+        lib.$('tracking-rms').innerHTML = lib.rmse(user.distance.data, 600);
+        plot1.new_plot(user);
+        run_model();
+
+        save_button.style.display = 'inline-block';
+
+        alert("Tracking run loaded successfully!");
+      } catch (err) {
+        alert("Error loading file: " + err.message);
+      }
+    };
+    reader.readAsText(file);
+
+    // Reset file input so the same file can be loaded again
+    load_file_input.value = '';
+  };
 
 
   var model_adjust = Snap("#model-params");

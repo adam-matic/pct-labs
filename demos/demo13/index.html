@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demo 9-3: Inverted Pendulum - PCT Labs</title>
+  <link rel="stylesheet" href="../../common/style.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="menulink"></div>
+
+  <h1>Demo 9-3: Inverted Pendulum</h1>
+
+  <div class="intro">
+    <p>This demonstration shows hierarchical control of an inverted pendulum balanced on a cart. The system uses four hierarchically-related control systems:</p>
+    <ul>
+      <li><strong>Level 1:</strong> Controls cart velocity by varying force</li>
+      <li><strong>Level 2:</strong> Controls cart position by varying velocity reference</li>
+      <li><strong>Level 3:</strong> Controls bob velocity by varying cart position reference</li>
+      <li><strong>Level 4:</strong> Controls bob position by varying bob velocity reference</li>
+    </ul>
+    <p>Drag the red reference line to move the target position. The cart will move to keep the bob balanced above it while tracking the reference position.</p>
+  </div>
+
+  <div class="controls">
+    <button id="reset-btn">Reset</button>
+    <button id="control-btn">Turn Control OFF</button>
+    <button id="force-btn">Turn Force ON</button>
+    <button id="impulse-btn">Deliver Impulse</button>
+    <label>
+      Impulse length:
+      <input type="number" id="impulse-length" value="1500" min="100" max="5000" step="100">
+    </label>
+  </div>
+
+  <div class="display-container">
+    <div class="display-panel">
+      <div class="instruction">To Change Bob Position Reference, Drag Red Reference Line Using Mouse</div>
+      <svg id="pendulum-display" width="800" height="400"></svg>
+    </div>
+
+    <div class="graph-panel">
+      <div class="graph-title">Position vs Time</div>
+      <svg id="graph-display" width="800" height="200"></svg>
+      <div class="legend">
+        <span class="legend-item"><span class="color-box" style="background: red;"></span> Bob Position Reference</span>
+        <span class="legend-item"><span class="color-box" style="background: green;"></span> Bob Position</span>
+        <span class="legend-item"><span class="color-box" style="background: blue;"></span> Cart Position</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../js/snap.svg.js"></script>
+  <script src="../../js/lib.js"></script>
+  <script src="demo13.js"></script>
+
+  <!-- Menu -->
+  <script>
+    var pathPrefix = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+      ? '../..'
+      : '/pct-labs';
+
+    fetch(pathPrefix + '/common/menu.html')
+      .then(response => response.text())
+      .then(data => {
+        document.getElementById('menulink').innerHTML = data;
+      });
+  </script>
+</body>
+</html>

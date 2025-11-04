@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demo 8-2: Coordination | PCT Labs</title>
+  <link href="../../common/style.css" type="text/css" rel="stylesheet">
+  <link href="style.css" type="text/css" rel="stylesheet">
+  <script src="../../common/menu.js"></script>
+</head>
+<body>
+  <div id="menulink"></div>
+
+  <div class="demo-container">
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <h1>Demo 8-2: Coordination</h1>
+      <h2>Hierarchical Control Without Inverse Kinematics</h2>
+
+      <!-- Introduction Section -->
+      <section class="intro-section">
+        <p>
+          This demonstration shows how <strong>hierarchical control</strong> enables complex, coordinated arm movements without requiring inverse kinematics calculations. Two levels of control systems work together:
+        </p>
+        <ul>
+          <li><strong>Level 1:</strong> 14 control systems, each managing a single joint angle</li>
+          <li><strong>Level 2:</strong> 6 control systems, each controlling a spatial perception (reach, hand position, hand orientation)</li>
+        </ul>
+        <p>
+          Level 2 systems don't directly move the joints—they simply vary the reference signals for Level 1 systems. This is hierarchical control: higher-level systems <em>use</em> lower-level systems rather than replacing them.
+        </p>
+      </section>
+
+      <!-- The Two Levels -->
+      <details class="collapsible-section" open>
+        <summary>The Two Levels of Control</summary>
+        <div class="section-content">
+          <h3>Level 1: Joint Angle Control (14 Systems)</h3>
+          <p>
+            Each Level 1 control system manages a single joint angle using the mass-spring-damper model from Demo 5-1 (Non-Adaptive Control). Each system has:
+          </p>
+          <ul>
+            <li>A <strong>position sensor</strong> detecting the current joint angle</li>
+            <li>A <strong>velocity sensor</strong> detecting rate of change</li>
+            <li>A <strong>force output</strong> that accelerates the joint</li>
+          </ul>
+
+          <div class="joint-list">
+            <div class="joint-category">
+              <h4>The 14 Joints</h4>
+              <ol>
+                <li>Shoulder Yaw (forward/back)</li>
+                <li>Shoulder Pitch (up/down)</li>
+                <li>Shoulder Roll (twist)</li>
+                <li>Elbow Pitch (bend)</li>
+                <li>Forearm Roll (rotate)</li>
+                <li>Wrist Pitch (hand up/down)</li>
+                <li>Wrist Yaw (hand left/right)</li>
+                <li>Thumb 1 Roll</li>
+                <li>Thumb 1 Pitch</li>
+                <li>Thumb 2 Pitch</li>
+                <li>Thumb 3 Pitch</li>
+                <li>Finger 1 Pitch (knuckles)</li>
+                <li>Finger 2 Pitch (middle joints)</li>
+                <li>Finger 3 Pitch (fingertips)</li>
+              </ol>
+            </div>
+          </div>
+
+          <h3>Level 2: Spatial Control (6 Systems)</h3>
+          <p>
+            Level 2 systems perceive spatial relationships by computing functions of the 3D coordinates of arm landmarks (shoulder, fingertip, wrist, knuckles). Each Level 2 system controls a different spatial variable:
+          </p>
+
+          <div class="level2-list">
+            <ol>
+              <li>
+                <strong>Reach</strong> — Distance from shoulder to fingertip
+                <div class="equation-small">
+                  Reach = √[(x₂-x₁)² + (y₂-y₁)² + (z₂-z₁)²]
+                </div>
+              </li>
+              <li>
+                <strong>Hand Elevation</strong> — Vertical position of fingertip relative to shoulder
+                <div class="equation-small">
+                  Elevation = fingertip.y - shoulder.y
+                </div>
+              </li>
+              <li>
+                <strong>Hand Lateral</strong> — Horizontal position (z-axis)
+                <div class="equation-small">
+                  Lateral = fingertip.z - shoulder.z
+                </div>
+              </li>
+              <li>
+                <strong>Hand Pitch</strong> — Hand orientation (pointing up/down)
+                <div class="equation-small">
+                  Pitch = knuckle.y - wrist.y
+                </div>
+              </li>
+              <li>
+                <strong>Hand Yaw</strong> — Hand orientation (pointing left/right)
+                <div class="equation-small">
+                  Yaw = knuckle.z - wrist.z
+                </div>
+              </li>
+              <li>
+                <strong>Hand Roll</strong> — Hand rotation around long axis
+                <div class="equation-small">
+                  Roll = shoulder_roll + forearm_roll
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <h3>How Level 2 Controls Level 1</h3>
+          <p>
+            Each Level 2 system has an <strong>error signal</strong> (reference minus perception). This error adjusts the reference signals of one or more Level 1 systems:
+          </p>
+          <ul>
+            <li><strong>Reach</strong> → affects Shoulder Pitch and Elbow Pitch references</li>
+            <li><strong>Hand Elevation</strong> → affects Shoulder Pitch reference</li>
+            <li><strong>Hand Lateral</strong> → affects Shoulder Yaw reference</li>
+            <li><strong>Hand Roll</strong> → affects Forearm Roll reference</li>
+            <li><strong>Hand Pitch</strong> → affects Wrist Pitch reference (modulated by hand roll)</li>
+            <li><strong>Hand Yaw</strong> → affects Wrist Yaw reference (modulated by hand roll)</li>
+          </ul>
+          <p>
+            Note that multiple Level 2 systems can share control of the same Level 1 system. For example, both Reach and Hand Elevation adjust the Shoulder Pitch reference signal. The Level 1 system simply receives the combined reference signal and doesn't "know" it comes from multiple sources.
+          </p>
+        </div>
+      </details>
+
+      <!-- No Inverse Kinematics -->
+      <details class="collapsible-section">
+        <summary>Why No Inverse Kinematics Are Needed</summary>
+        <div class="section-content">
+          <h3>The Traditional Approach</h3>
+          <p>
+            In robotics and traditional motor control theory, moving a hand to a desired position requires solving <strong>inverse kinematics</strong>: given a desired fingertip position (x, y, z), calculate the joint angles needed to place the fingertip there.
+          </p>
+          <p>
+            This involves:
+          </p>
+          <ul>
+            <li>Solving simultaneous nonlinear equations</li>
+            <li>Matrix inversions (often numerically unstable)</li>
+            <li>Handling kinematic singularities (positions where solutions break down)</li>
+            <li>Choosing among multiple solutions (redundancy problem)</li>
+          </ul>
+
+          <h3>The PCT Approach: Hierarchical Negative Feedback</h3>
+          <p>
+            In this hierarchical control model, <strong>no inverse kinematics calculations are performed</strong>. Instead:
+          </p>
+          <ol>
+            <li>Level 2 systems perceive spatial relationships <em>directly</em> (Reach, Elevation, etc.)</li>
+            <li>When a Level 2 perception differs from its reference, the system generates an error signal</li>
+            <li>This error signal adjusts Level 1 reference signals according to <em>fixed coupling coefficients</em></li>
+            <li>Level 1 systems respond by adjusting joint angles to reduce <em>their</em> errors</li>
+            <li>As joint angles change, Level 2 perceptions change, reducing Level 2 errors</li>
+          </ol>
+
+          <h3>Why This Works</h3>
+          <p>
+            The coupling coefficients don't need to be perfect—they just need to be "in the right direction." If increasing the Shoulder Pitch reference tends to increase Hand Elevation, the feedback loop will use that relationship to control elevation. The closed-loop nature of control handles the approximations automatically.
+          </p>
+          <p>
+            In fact, you can deliberately use <em>non-optimal</em> coefficients (as this demo does), and the system still works—it just takes a bit longer to reach the reference state. The feedback corrects for the imperfect relationships.
+          </p>
+        </div>
+      </details>
+
+      <!-- Sharing and Using Lower Systems -->
+      <details class="collapsible-section">
+        <summary>Sharing vs. Subsuming Lower Systems</summary>
+        <div class="section-content">
+          <p>
+            Notice that Shoulder Pitch (Level 1 system #2) receives reference signals from <em>both</em> the Reach control system and the Hand Elevation control system:
+          </p>
+          <div class="equation">
+            ShoulderPitchRef = -ReachError/30 - ElevationError/30
+          </div>
+          <p>
+            This demonstrates <strong>using</strong> lower systems rather than <strong>subsuming</strong> them. The Shoulder Pitch control system doesn't "know" or "care" where its reference signal comes from—it simply works to make its perception match the reference. Higher systems manipulate that reference to achieve their own goals.
+          </p>
+
+          <h3>Modularity and Reusability</h3>
+          <p>
+            This design is beautifully modular:
+          </p>
+          <ul>
+            <li>Lower-level systems remain fully functional and can be used by multiple higher systems</li>
+            <li>Higher systems don't need to "understand" the physics of joints and links—they just manipulate reference signals</li>
+            <li>New higher-level controls can be added without modifying lower levels</li>
+            <li>The same lower systems can participate in many different higher-level perceptions</li>
+          </ul>
+        </div>
+      </details>
+
+      <!-- Experiment Suggestions -->
+      <details class="collapsible-section">
+        <summary>Experiments to Try</summary>
+        <div class="section-content">
+          <ol class="experiment-list">
+            <li>
+              <strong>Test Level 2 controls:</strong> Use the sliders in the control panel to adjust Reach, Elevation, and Lateral position. Notice that the fingertip moves smoothly to the commanded spatial position without requiring any calculation of joint angles.
+            </li>
+            <li>
+              <strong>Hand orientation:</strong> Adjust Hand Pitch, Yaw, and Roll sliders. Observe how the wrist and forearm orient the hand as commanded, while the Level 2 spatial control keeps the hand position stable.
+            </li>
+            <li>
+              <strong>Simultaneous adjustments:</strong> Change multiple Level 2 references at once. The system handles multiple goals simultaneously without conflict or explicit coordination.
+            </li>
+            <li>
+              <strong>Adjust gains:</strong> Lower the control gains (Ko, Kv, Kd) and watch the arm move more sluggishly. Raise them and see faster responses (but not too high, or oscillation may occur).
+            </li>
+            <li>
+              <strong>Direct Level 1 control:</strong> Use the Shoulder Roll slider to directly control a Level 1 system. This demonstrates that Level 1 systems can be controlled either by higher systems or directly.
+            </li>
+            <li>
+              <strong>View angle:</strong> Rotate the view to see the arm from different perspectives and verify that the spatial relationships (reach, elevation, lateral) are truly being controlled in 3D space.
+            </li>
+          </ol>
+        </div>
+      </details>
+
+      <!-- Canvas Displays -->
+      <div class="canvas-section">
+        <h3>3D Arm Visualization</h3>
+        <canvas id="arm-canvas" width="800" height="600"></canvas>
+        <div class="canvas-caption">The arm in 3D space — rotate view with sliders below</div>
+      </div>
+
+    </div>
+
+    <!-- Control Panel -->
+    <div class="control-panel">
+      <h2>Controls</h2>
+
+      <!-- Action Buttons -->
+      <div class="control-section">
+        <h3>Actions</h3>
+        <div class="button-group">
+          <button id="run-btn" class="control-btn primary">RUN</button>
+          <button id="pause-btn" class="control-btn">PAUSE</button>
+          <button id="reset-btn" class="control-btn">RESET</button>
+        </div>
+      </div>
+
+      <!-- Level 2 Controls: Spatial Position -->
+      <div class="control-section">
+        <h3>Level 2: Spatial Position</h3>
+
+        <label>
+          Reach: <span id="reach-value">100</span>
+          <input type="range" id="reach-slider" min="50" max="200" value="100" step="1">
+        </label>
+
+        <label>
+          Elevation: <span id="elevation-value">0</span>
+          <input type="range" id="elevation-slider" min="-80" max="80" value="0" step="1">
+        </label>
+
+        <label>
+          Lateral: <span id="lateral-value">0</span>
+          <input type="range" id="lateral-slider" min="-80" max="80" value="0" step="1">
+        </label>
+      </div>
+
+      <!-- Level 2 Controls: Hand Orientation -->
+      <div class="control-section">
+        <h3>Level 2: Hand Orientation</h3>
+
+        <label>
+          Hand Pitch: <span id="hand-pitch-value">0</span>
+          <input type="range" id="hand-pitch-slider" min="-20" max="20" value="0" step="1">
+        </label>
+
+        <label>
+          Hand Yaw: <span id="hand-yaw-value">0</span>
+          <input type="range" id="hand-yaw-slider" min="-20" max="20" value="0" step="1">
+        </label>
+
+        <label>
+          Hand Roll: <span id="hand-roll-value">0.0</span>
+          <input type="range" id="hand-roll-slider" min="-1.57" max="1.57" value="0" step="0.01">
+        </label>
+      </div>
+
+      <!-- Level 1 Direct Control (example) -->
+      <div class="control-section">
+        <h3>Level 1: Direct Joint Control</h3>
+
+        <label>
+          Shoulder Roll: <span id="shoulder-roll-value">0.0</span>
+          <input type="range" id="shoulder-roll-slider" min="-1.57" max="1.57" value="0" step="0.01">
+        </label>
+      </div>
+
+      <!-- View Controls -->
+      <div class="control-section">
+        <h3>View Rotation</h3>
+
+        <label>
+          Rotate Horizontal: <span id="view-h-value">0</span>°
+          <input type="range" id="view-h-slider" min="-180" max="180" value="0" step="1">
+        </label>
+
+        <label>
+          Rotate Vertical: <span id="view-v-value">0</span>°
+          <input type="range" id="view-v-slider" min="-90" max="90" value="0" step="1">
+        </label>
+      </div>
+
+      <!-- Gain Controls -->
+      <div class="control-section">
+        <h3>Level 1 Control Gains</h3>
+
+        <label>
+          Ko (Position): <span id="ko-value">40.0</span>
+          <input type="range" id="ko-slider" min="10" max="100" value="40" step="1">
+        </label>
+
+        <label>
+          Kv (Velocity): <span id="kv-value">0.8</span>
+          <input type="range" id="kv-slider" min="0.1" max="2.0" value="0.8" step="0.1">
+        </label>
+
+        <label>
+          Kd (Damping): <span id="kd-value">1.2</span>
+          <input type="range" id="kd-slider" min="0.1" max="3.0" value="1.2" step="0.1">
+        </label>
+
+        <button id="gain-reset-btn" class="control-btn secondary">Reset Gains to Default</button>
+      </div>
+
+      <!-- Statistics Display -->
+      <div class="stats-display">
+        <h3>Statistics</h3>
+        <div class="stat-row">
+          <span class="stat-label">Status:</span>
+          <span class="stat-value" id="status-text">Ready</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Iterations:</span>
+          <span class="stat-value" id="iters-value">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Reach:</span>
+          <span class="stat-value" id="reach-actual">0.0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Elevation:</span>
+          <span class="stat-value" id="elevation-actual">0.0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Lateral:</span>
+          <span class="stat-value" id="lateral-actual">0.0</span>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script src="../../js/three.js"></script>
+  <script src="demo9.js"></script>
+</body>
+</html>

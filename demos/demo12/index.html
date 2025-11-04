@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demo 9-2: Crowd - PCT Labs</title>
+  <link rel="stylesheet" href="../../common/style.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="menulink"></div>
+
+  <div class="container">
+    <h1>Demo 9-2: Crowd (or Gathering)</h1>
+
+    <div class="description">
+      <p>
+        This demonstration shows how social-looking patterns emerge from interactions of individual control systems with simple properties.
+        Each "person" (moving circle) has up to three types of control systems:
+      </p>
+      <ul>
+        <li><strong>Collision Avoidance</strong> - Uses left/right proximity detectors with cardioid sensitivity pattern</li>
+        <li><strong>Destination Seeking</strong> - Controls proximity and direction to a goal position</li>
+        <li><strong>Person Following</strong> - Maintains specific distance and bearing relative to another person</li>
+      </ul>
+      <p>
+        <strong>Colors:</strong> Red circles seek a destination, green circles follow another person,
+        larger green circle is the destination, black circles are obstacles.
+      </p>
+    </div>
+
+    <div class="controls">
+      <div class="control-group">
+        <label for="scenario-select">Scenario:</label>
+        <select id="scenario-select">
+          <option value="single">Single - One person navigating obstacles</option>
+          <option value="guru">Guru - Followers forming arcs and rings</option>
+          <option value="konrad">Konrad - Chain following behavior</option>
+          <option value="rushhour">Rush Hour - Two opposing crowds</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <button id="run-btn" class="btn-primary">Run</button>
+        <button id="pause-btn" class="btn-secondary">Pause</button>
+        <button id="trails-btn" class="btn-secondary">Trails: Off</button>
+      </div>
+
+      <div class="control-group">
+        <button id="edit-btn" class="btn-secondary">Edit Parameters</button>
+      </div>
+    </div>
+
+    <div id="display-area"></div>
+
+    <!-- Parameter Editor Modal -->
+    <div id="param-editor" class="modal" style="display:none;">
+      <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2>Parameter Editor</h2>
+        <p class="info">
+          Edit parameters for person <span id="edit-person-num">0</span> of <span id="max-persons">256</span>
+        </p>
+
+        <div class="param-controls">
+          <button id="prev-person">&lt; Prev</button>
+          <button id="next-person">Next &gt;</button>
+          <button id="add-person">Add Person</button>
+        </div>
+
+        <div class="param-grid">
+          <!-- Initial Position -->
+          <div class="param-section">
+            <h3>Initial Position</h3>
+            <label>InitX: <input type="number" id="initX" min="-500" max="500" value="0" step="10"></label>
+            <label>InitY: <input type="number" id="initY" min="-400" max="400" value="0" step="10"></label>
+            <label>InitDir (deg): <input type="number" id="initDir" min="-180" max="180" value="0" step="5"></label>
+          </div>
+
+          <!-- Collision Avoidance -->
+          <div class="param-section">
+            <h3>Collision Avoidance</h3>
+            <label>Avoid Prox.r: <input type="number" id="avoidProxR" min="0" max="255" value="100" step="5"></label>
+            <label>Avoid Prox.g: <input type="number" id="avoidProxG" min="0" max="255" value="60" step="5"></label>
+          </div>
+
+          <!-- Destination Seeking -->
+          <div class="param-section">
+            <h3>Destination Seeking</h3>
+            <label>Dest Prox.r: <input type="number" id="destProxR" min="0" max="255" value="255" step="5"></label>
+            <label>Dest Prox.g: <input type="number" id="destProxG" min="0" max="255" value="25" step="5"></label>
+            <label>Dest Dir.r: <input type="number" id="destDirR" min="-180" max="180" value="0" step="5"></label>
+            <label>Dest Dir.g: <input type="number" id="destDirG" min="0" max="255" value="100" step="5"></label>
+            <label>Dest X: <input type="number" id="destX" min="-500" max="500" value="0" step="10"></label>
+            <label>Dest Y: <input type="number" id="destY" min="-400" max="400" value="0" step="10"></label>
+          </div>
+
+          <!-- Person Seeking -->
+          <div class="param-section">
+            <h3>Person Following</h3>
+            <label>Seek Prox.r: <input type="number" id="seekProxR" min="0" max="255" value="0" step="5"></label>
+            <label>Seek Prox.g: <input type="number" id="seekProxG" min="0" max="255" value="0" step="5"></label>
+            <label>Seek Dir.r: <input type="number" id="seekDirR" min="-180" max="180" value="0" step="5"></label>
+            <label>Seek Dir.g: <input type="number" id="seekDirG" min="0" max="255" value="0" step="5"></label>
+            <label>Seek Person #: <input type="number" id="seekPerNum" min="0" max="255" value="0" step="1"></label>
+          </div>
+
+          <!-- Type and Status -->
+          <div class="param-section">
+            <h3>Type & Status</h3>
+            <label>Seek Type:
+              <select id="seekType">
+                <option value="0">None</option>
+                <option value="1" selected>Destination</option>
+                <option value="2">Person</option>
+              </select>
+            </label>
+            <label>Status:
+              <select id="status">
+                <option value="-1">Unused</option>
+                <option value="0">Inactive (random obstacle)</option>
+                <option value="1" selected>Active</option>
+                <option value="2">Fixed obstacle</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="param-buttons">
+          <button id="apply-params" class="btn-primary">Apply</button>
+          <button id="cancel-params" class="btn-secondary">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="../../js/snap.svg.js"></script>
+  <script src="../../js/lib.js"></script>
+  <script src="demo12.js"></script>
+
+  <!-- Include common menu -->
+  <script>
+    // Detect if running on GitHub Pages or localhost
+    var basePath = window.location.pathname.includes('/pct-labs/')
+      ? '/pct-labs/'
+      : '/';
+
+    fetch(basePath + 'common/menu.html')
+      .then(response => response.text())
+      .then(data => {
+        document.getElementById('menulink').innerHTML = data;
+        // Fix links in menu for proper base path
+        if (basePath === '/pct-labs/') {
+          var links = document.querySelectorAll('#menulink a');
+          links.forEach(function(link) {
+            var href = link.getAttribute('href');
+            if (href && href.startsWith('/') && !href.startsWith('/pct-labs/')) {
+              link.setAttribute('href', '/pct-labs' + href);
+            }
+          });
+        }
+      });
+  </script>
+</body>
+</html>

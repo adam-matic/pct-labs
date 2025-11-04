@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo 11: Square Circle - PCT Labs</title>
+    <link rel="stylesheet" href="../../common/style.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="menulink"></div>
+
+    <div class="container">
+        <h1>Demo 11: Square Circle</h1>
+        <p class="subtitle">LCSIII Demo 9-1 - Controlling Perceptions, Not Actions</p>
+
+        <div class="panel">
+            <h2>Instructions</h2>
+            <p><strong>The Fundamental Principle</strong>: This demonstration shows that we control <em>perceptions</em>, not <em>actions</em>.</p>
+
+            <ol>
+                <li><strong>Trace the Square</strong>: Move your mouse slowly to make the <span style="color: white; background: #333;">white dot</span> trace around the <span style="color: red;">red square</span>. Take about a minute to complete the circuit.</li>
+                <li><strong>Press 'V'</strong> to toggle views: You'll see a <span style="color: cyan;">blue trace</span> showing how your mouse <em>actually</em> moved - in a <span style="color: yellow;">circle</span>! You moved in a circle while perceiving a square.</li>
+                <li><strong>Now trace the Circle</strong>: Press 'V' again. This time, deliberately move the blue dot around the yellow circle.</li>
+                <li><strong>Press 'V'</strong> again: The white dot didn't trace the square - it moved in a circle because your hand moved in a circle.</li>
+            </ol>
+
+            <p><strong>The Insight</strong>: When you controlled the white dot to trace the square, you were unaware that your hand was moving in a circle. You controlled what you <em>perceived</em> (white dot on square), not what you <em>did</em> (circular mouse movement). Your control system automatically made the correct movements without your awareness.</p>
+        </div>
+
+        <div class="panel">
+            <h3>Keyboard Controls</h3>
+            <div class="controls-grid">
+                <div><strong>V</strong>: Toggle Square/Circle view</div>
+                <div><strong>B</strong>: Show Both views superimposed</div>
+                <div><strong>Space</strong>: Clear trails</div>
+                <div><strong>C</strong>: Use Circle template (default)</div>
+                <div><strong>T</strong>: Use Triangle template (harder!)</div>
+                <div><strong>D</strong>: Toggle Direct mode (mouse directly controls white dot - defeats the transformation)</div>
+            </div>
+        </div>
+
+        <div class="canvas-wrapper">
+            <canvas id="display-canvas"></canvas>
+            <div id="status-text"></div>
+        </div>
+    </div>
+
+    <script src="demo11.js"></script>
+
+    <!-- Common menu -->
+    <script>
+        var pathPrefix = '';
+        if (window.location.pathname.indexOf('/pct-labs/') !== -1) {
+            pathPrefix = '/pct-labs';
+        }
+        fetch(pathPrefix + '/common/menu.html')
+            .then(response => response.text())
+            .then(data => {
+                document.getElementById('menulink').innerHTML = data;
+            });
+    </script>
+</body>
+</html>

@@ -187,8 +187,16 @@
       xleft = opts.xleft || 30;
       xright = opts.xright || 60;
 
-      w = c.getBoundingClientRect().width;
-      h = c.getBoundingClientRect().height;
+      // Use viewBox dimensions if available, otherwise fall back to bounding rect
+      var viewBox = c.getAttribute('viewBox');
+      if (viewBox) {
+        var vbParts = viewBox.split(/\s+/);
+        w = parseFloat(vbParts[2]);
+        h = parseFloat(vbParts[3]);
+      } else {
+        w = c.getBoundingClientRect().width;
+        h = c.getBoundingClientRect().height;
+      }
       xscale = (w - (xleft + xright)) / opts.xrange;
       yscale = -h / opts.yrange;
       yoffset = h / 2;
@@ -203,8 +211,12 @@
       }
 
       // draw axes
+      // Get CSS variable colors for dark mode support
+      var axisColor = getComputedStyle(document.documentElement).getPropertyValue('--plot-axis').trim() || 'gray';
+      var textColor = getComputedStyle(document.documentElement).getPropertyValue('--plot-text').trim() || '#000';
+
       var grl = {
-        stroke: 'gray'
+        stroke: axisColor
       };
       lib.make_polyline(c, [xleft, yoffset, w - xright, yoffset], grl);
       lib.make_polyline(c, [xleft, 0, xleft, h], grl);
@@ -212,7 +224,8 @@
       if (opts.ticks) {
         grl = {
           'text-anchor': 'end',
-          'font-size': 10
+          'font-size': 10,
+          'fill': textColor
         }
         var tc = (h - 10) / (opts.ticks.length - 1);
         opts.ticks.forEach(function (tick, i) {
@@ -405,11 +418,25 @@ Snap.plugin(function (Snap, Element, Paper, global) {
     });
 
     // Get CSS variable colors for dark mode support
-    var interactBg = getComputedStyle(document.documentElement).getPropertyValue('--interact-bg').trim() || '#e3f2fd';
-    var interactHover = getComputedStyle(document.documentElement).getPropertyValue('--interact-hover').trim() || '#bbdefb';
+    var interactBg = getComputedStyle(document.body).getPropertyValue('--interact-bg').trim() || '#e3f2fd';
+    var interactHover = getComputedStyle(document.body).getPropertyValue('--interact-hover').trim() || '#bbdefb';
+
+    // Calculate width based on maximum possible text length
+    function calcTextWidth(num) {
+      var str = num.toFixed(p.fixed_digits);
+      var numChars = str.length; // includes minus sign, digits, and decimal point
+      // Approximate character width as 0.6 * font-size (typical for monospace-ish numbers)
+      return numChars * p["font-size"] * 0.6;
+    }
+
+    var minWidth = calcTextWidth(p.min);
+    var maxWidth = calcTextWidth(p.max);
+    var textWidth = Math.max(minWidth, maxWidth);
+    var padding = 4; // horizontal padding on each side
+    var bgWidth = textWidth + (padding * 2);
 
     // Add background rect for visual indicator
-    var bg = this.rect(p.x - 30, p.y - p["font-size"] + 2, 35, p["font-size"] + 4, 3).attr({
+    var bg = this.rect(p.x - bgWidth, p.y - p["font-size"] + 2, bgWidth + 2, p["font-size"] + 4, 3).attr({
       fill: interactBg,
       stroke: 'none'
     });

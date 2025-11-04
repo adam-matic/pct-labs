@@ -16,6 +16,31 @@ The codebase is organized into three main sections:
 2. **Demos** (`/demos/`) - Advanced demonstrations originally written in Delphi by W.T. Powers and B.B. Abbott, ported from "Living Control Systems III: The Fact of Control"
 3. **Shared Library** (`/js/lib.js`) - Core utilities and plotting functions used across all demos and tutorials
 
+### Demo Implementation Status
+
+**See `LCSIII_CHAPTER_DEMO_MAPPING.md` for complete chapter-to-demo mapping.**
+
+The demos correspond to chapters in "Living Control Systems III: The Fact of Control" by W.T. Powers. The book chapters are available in `../LCSIIIChapters/` and original Delphi source code is in `../LCS3Programs/LCS3Programs/`.
+
+**Current Progress: ALL 13 demos completed! (100%)**
+
+#### ✅ Implemented Demos (Complete):
+- **demo1/** - Choose Control (Chapter 2 / LCSIII Demo 2-1) - Control one of three perceptual variables
+- **demo2/** - Live Block (Chapter 3 / LCSIII Demo 3-1) - Interactive block diagram with adjustable parameters
+- **demo3/** - Track Analyze (Chapter 4 / LCSIII Demo 4-1) - Mouse tracking with correlation analysis
+- **demo4/** - Non-Adaptive Control (Chapter 5 / LCSIII Demo 5-1) - Mass-spring-damper with Bode plots
+- **demo5/** - Multidimensional Control (Chapter 6 / LCSIII Demo 6-1) - Three-dimensional control with input weights
+- **demo6/** - E. Coli Reorganization (Chapter 7 / LCSIII Demo 7-1) - Random walk reorganization with manual, auto, and evolution modes
+- **demo7/** - ThreeSys (Chapter 7 / LCSIII Demo 7-2) - 3D reorganization with Lissajous patterns and weight matrix visualization
+- **demo8/** - Arm Control Reorganization (Chapter 8 / LCSIII Demo 8-1) - 14-dimensional control with E. coli reorganization, checkerboard output weight matrix visualization, and Tai Chi movement patterns
+- **demo9/** - Coordination (Chapter 8 / LCSIII Demo 8-2) - Hierarchical control demonstration with Level 1 (14 joint angles) and Level 2 (6 spatial perceptions: reach, elevation, lateral, pitch, yaw, roll). Shows how complex coordinated movements emerge without inverse kinematics.
+- **demo10/** - Arm Tracking Target (Chapter 8 / LCSIII Demo 8-3) - Three-level hierarchical control. Level 3 controls visual relationships between fingertip and movable target, commanding Level 2 spatial controls (reach, elevation, lateral), which in turn command Level 1 joint angle controls. Demonstrates how multiple layers of control enable tracking of independent objects without inverse kinematics.
+- **demo11/** - Square Circle (Chapter 9 / LCSIII Demo 9-1) - Demonstrates that perceptions (not behavior) are controlled. When you trace a square with the white dot, your mouse actually moves in a circle! Features circle and triangle templates, both-view mode, and direct mode toggle. Proves we control what we perceive rather than what we do.
+- **demo12/** - Crowd (Chapter 9 / LCSIII Demo 9-2) - Multiple interacting control systems with collision avoidance. Features four scenarios: Single (navigating obstacles), Guru (followers forming arcs and rings), Konrad (chain following like goslings), and RushHour (two opposing crowds). Includes parameter editor for customizing agents. Demonstrates how social-looking patterns emerge from simple individual control systems.
+- **demo13/** - Inverted Pendulum (Chapter 9 / LCSIII Demo 9-3) - Hierarchical control of an inverted pendulum balanced on a cart. Four-level control system: cart velocity, cart position, bob velocity, and bob position. Drag reference line to set target. Features control toggle, steady force, and impulse force. Real-time graph displays bob position, cart position, and reference over time.
+
+**Note:** Web demo numbers (1-13) correspond to LCSIII Demo numbers (2-1 through 9-3). Chapter 1 has no demo. All demos from "Living Control Systems III" have been successfully ported to JavaScript!
+
 ### Technology Stack
 
 - **Snap.svg** (`/js/snap.svg.js`) - Vector graphics library for SVG manipulation
@@ -154,6 +179,24 @@ lib.rmse(data_array, range)  // RMS as percentage of range
 3. Use `lib.make_signals()` and `lib.Plot()` for data visualization
 4. Follow the animate() pattern with 300-frame warmup
 
+### Porting a New Demo from LCSIII
+
+When implementing one of the missing demos:
+
+1. **Read the chapter** - Start with the corresponding chapter file in `../LCSIIIChapters/` to understand the concepts and algorithms
+2. **Review original source** - Check the Delphi source in `../LCS3Programs/LCS3Programs/Demo*-*/` for implementation details
+3. **Create demo directory** - Follow the pattern: `demos/demo#/` with `index.html`, `demo#.js`, and `style.css`
+4. **Use existing patterns** - Refer to demos 1-5 for common structures (Snap.svg, lib.js utilities, animation loops)
+5. **Test thoroughly** - Ensure the JavaScript port produces the same behavior as the original Delphi version
+6. **Update documentation** - Update `LCSIII_CHAPTER_DEMO_MAPPING.md` to mark the demo as completed
+
+**Key considerations for specific demos:**
+- **Ecoli (7-1)**: Requires 2D movement, gradient visualization, tumbling behavior
+- **ThreeSys (7-2)**: 3D visualization, reorganization algorithm, orthogonality calculations
+- **Arm demos (8-1, 8-2, 8-3)**: Multi-joint arm visualization, inverse kinematics, hierarchical control
+- **Crowd (9-2)**: Multiple agent simulation, collision detection, configurable parameters
+- **InvtPend (9-3)**: Physics simulation, hierarchical control levels, real-time visualization
+
 ### Updating Shared Styles
 
 Edit `common/style.css` - affects all pages that include it.
@@ -161,3 +204,9 @@ Edit `common/style.css` - affects all pages that include it.
 ### Debugging SVG Issues
 
 Check viewBox settings in `lib.js` Plot constructor (lines 262-268). The Snap.svg wrapper ensures responsive scaling.
+
+## External Resources
+
+- **LCSIII Chapter Files**: `../LCSIIIChapters/*.txt` - Complete chapter text with demo descriptions
+- **Original Delphi Source**: `../LCS3Programs/LCS3Programs/` - Original demo implementations
+- **Chapter-Demo Mapping**: `LCSIII_CHAPTER_DEMO_MAPPING.md` - Complete mapping and status tracking

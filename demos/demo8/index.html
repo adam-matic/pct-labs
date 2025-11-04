@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demo 8-1: Arm Control Reorganization | PCT Labs</title>
+  <link href="../../common/style.css" type="text/css" rel="stylesheet">
+  <link href="style.css" type="text/css" rel="stylesheet">
+  <script src="../../common/menu.js"></script>
+</head>
+<body>
+  <div id="menulink"></div>
+
+  <div class="demo-container">
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <h1>Demo 8-1: Arm Control Reorganization</h1>
+      <h2>14-Dimensional Control and E. coli Reorganization</h2>
+
+      <!-- Introduction Section -->
+      <section class="intro-section">
+        <p>
+          This demonstration extends reorganization from three dimensions to <strong>fourteen dimensions</strong>, showing that the E. coli random walk reorganization method works as well in 14D as it does in 3D. We model a disembodied right arm floating in space with 14 independent control systems, each initially attempting to control a different joint angle while their output functions reorganize simultaneously.
+        </p>
+        <p>
+          What you'll see is remarkable: through nothing but random reorganization guided by error reduction, the arm will gradually learn to move smoothly and gracefully, eventually producing movements reminiscent of Tai Chi exercises—all without any explicit programming of coordinated motion patterns.
+        </p>
+      </section>
+
+      <!-- The 14 Control Systems -->
+      <details class="collapsible-section" open>
+        <summary>The 14 Control Systems</summary>
+        <div class="section-content">
+          <p>
+            The human arm and hand have many more than 14 degrees of freedom, but for this model we consider 14 major joint angles that capture the essential movements:
+          </p>
+
+          <div class="joint-list">
+            <div class="joint-category">
+              <h4>Shoulder (3 axes)</h4>
+              <ul>
+                <li><strong>1. Shoulder Roll</strong> — rotation around the arm's long axis</li>
+                <li><strong>2. Shoulder Pitch</strong> — raising and lowering the arm</li>
+                <li><strong>3. Shoulder Yaw</strong> — moving the arm forward/backward</li>
+              </ul>
+            </div>
+
+            <div class="joint-category">
+              <h4>Elbow and Forearm (2 axes)</h4>
+              <ul>
+                <li><strong>4. Elbow Pitch</strong> — bending at the elbow</li>
+                <li><strong>5. Forearm Roll</strong> — rotating the forearm</li>
+              </ul>
+            </div>
+
+            <div class="joint-category">
+              <h4>Wrist (2 axes)</h4>
+              <ul>
+                <li><strong>6. Wrist Pitch</strong> — hand up/down</li>
+                <li><strong>7. Wrist Yaw</strong> — hand left/right</li>
+              </ul>
+            </div>
+
+            <div class="joint-category">
+              <h4>Thumb (4 axes)</h4>
+              <ul>
+                <li><strong>8. Thumb 1 Roll</strong> — thumb base rotation</li>
+                <li><strong>9. Thumb 1 Pitch</strong> — thumb base bend</li>
+                <li><strong>10. Thumb 2 Pitch</strong> — middle thumb joint</li>
+                <li><strong>11. Thumb 3 Pitch</strong> — thumb tip joint</li>
+              </ul>
+            </div>
+
+            <div class="joint-category">
+              <h4>Fingers (3 axes, mitten-style)</h4>
+              <ul>
+                <li><strong>12. Fingers 1 Pitch</strong> — knuckles</li>
+                <li><strong>13. Fingers 2 Pitch</strong> — middle joints</li>
+                <li><strong>14. Fingers 3 Pitch</strong> — fingertips</li>
+              </ul>
+            </div>
+          </div>
+
+          <p>
+            Each control system has a perceptual input function with 14 weights (one for each joint angle) and an output function with 14 weights (determining how much its output affects each joint). This creates two 14×14 matrices: the input weight matrix <strong>Wi</strong> and the output weight matrix <strong>Wo</strong>.
+          </p>
+        </div>
+      </details>
+
+      <!-- Input and Output Functions -->
+      <details class="collapsible-section">
+        <summary>Input and Output Weight Matrices</summary>
+        <div class="section-content">
+          <h3>The Input Matrix: Sensing Joint Angles</h3>
+          <p>
+            The input weight matrix <strong>Wi</strong> is set up so each control system senses only one joint angle. This is accomplished by setting only the diagonal elements to 1.0, with all off-diagonal elements at zero:
+          </p>
+
+          <div class="matrix-example">
+            <pre>
+Wi = ⎡1  0  0  ...  0⎤
+     ⎢0  1  0  ...  0⎥
+     ⎢0  0  1  ...  0⎥
+     ⎢⋮  ⋮  ⋮  ⋱   ⋮⎥
+     ⎣0  0  0  ...  1⎦
+            </pre>
+          </div>
+
+          <p>
+            This means control system 1 senses only shoulder roll (Wi[1,1] = 1), control system 2 senses only shoulder pitch (Wi[2,2] = 1), and so on. The perception for control system <em>i</em> is:
+          </p>
+
+          <div class="equation">
+            p<sub>i</sub> = Σ<sub>j</sub> Wi[i,j] × Qi[j]
+          </div>
+
+          <h3>The Output Matrix: Affecting Joint Angles</h3>
+          <p>
+            The output weight matrix <strong>Wo</strong> starts with all weights near zero (0.001). This means initially, each control system's output affects all 14 joint angles about equally—a terrible situation that causes chaotic, uncoordinated movement.
+          </p>
+
+          <p>
+            The environmental variable (actual joint angle) <em>j</em> is determined by:
+          </p>
+
+          <div class="equation">
+            Qi[j] = Σ<sub>i</sub> Wo[i,j] × o<sub>i</sub> + d<sub>j</sub>
+          </div>
+
+          <p>
+            where o<sub>i</sub> is the output of control system <em>i</em> and d<sub>j</sub> is the disturbance applied to joint <em>j</em>.
+          </p>
+
+          <h3>The Reorganization Goal: Orthogonality</h3>
+          <p>
+            For optimal control, the output matrix should become <strong>orthogonal</strong>—meaning each control system's output should affect primarily the joint angle it is sensing. In matrix terms, <strong>Wo</strong> should become diagonal, with large values on the diagonal and values near zero everywhere else.
+          </p>
+
+          <p>
+            When this happens, control system 1's output affects primarily shoulder roll, control system 2's output affects primarily shoulder pitch, and so forth. Off-diagonal elements represent "crosstalk" where one system's output disturbs another system's controlled variable—wasted energy that must be canceled by compensatory control actions.
+          </p>
+        </div>
+      </details>
+
+      <!-- E. coli Reorganization in 14D -->
+      <details class="collapsible-section">
+        <summary>E. coli Reorganization in 14 Dimensions</summary>
+        <div class="section-content">
+          <p>
+            Each of the 14 control systems reorganizes <strong>independently</strong> using the E. coli method. Every control system maintains a "direction of movement" in the 14-dimensional output weight space (one dimension for each weight in that system's output function).
+          </p>
+
+          <h3>The Reorganization Algorithm</h3>
+          <p>
+            For each control system <em>i</em>:
+          </p>
+          <ol class="algorithm-steps">
+            <li>
+              <strong>Swim straight:</strong> Adjust all 14 output weights in the current direction:
+              <div class="equation">
+                Wo[i,j] ← Wo[i,j] + error<sub>i</sub> × gain × direction[i,j]
+              </div>
+            </li>
+            <li>
+              <strong>Measure error:</strong> Accumulate squared error over a period:
+              <div class="equation">
+                ErSq[i] ← Σ (r<sub>i</sub> - p<sub>i</sub>)²
+              </div>
+            </li>
+            <li>
+              <strong>Tumble if worse:</strong> Every 60 iterations, if ErSq[i] ≥ LastErSq[i]:
+              <ul>
+                <li>Randomize all 14 direction values for system <em>i</em></li>
+                <li>This is the "tumble" — picking a new random direction in 14D space</li>
+              </ul>
+            </li>
+            <li>
+              <strong>Save error:</strong> LastErSq[i] ← ErSq[i]
+            </li>
+          </ol>
+
+          <p>
+            The beauty of this method is that each control system independently finds its way through its own 14-dimensional parameter space, guided only by whether its error is increasing or decreasing. There is no central coordinator, no gradient calculation, no matrix inversion—just 14 independent random walks with tumbling.
+          </p>
+
+          <h3>Why This Works in 14 Dimensions</h3>
+          <p>
+            You might think that random search in 14 dimensions would be hopelessly slow—and pure random search would be. But the E. coli method is not pure random search. By "swimming straight" when error decreases and only tumbling when error increases, each system spends most of its time moving in good directions.
+          </p>
+
+          <p>
+            After 10-15 minutes of reorganization, the output weight matrix becomes increasingly orthogonal, and the arm's movements become smoother and more coordinated. The diagonal elements of <strong>Wo</strong> become larger (shown as white in the checkerboard display), while off-diagonal elements stay small (shown as dark or black).
+          </p>
+        </div>
+      </details>
+
+      <!-- The Checkerboard Visualization -->
+      <details class="collapsible-section">
+        <summary>Understanding the Checkerboard</summary>
+        <div class="section-content">
+          <p>
+            The 14×14 checkerboard at the bottom of the screen is the key to understanding what reorganization accomplishes. Each small square represents one output weight in one control system's output function.
+          </p>
+
+          <h3>Reading the Checkerboard</h3>
+          <ul>
+            <li><strong>Rows</strong> — Each horizontal row shows the 14 output weights for one control system (system number on left)</li>
+            <li><strong>Columns</strong> — Each vertical column shows how all systems affect one environmental variable/joint (number at top)</li>
+            <li><strong>Brightness</strong> — Proportional to the absolute value of the weight (white = large, black = zero)</li>
+            <li><strong>Normalization</strong> — Once any weight exceeds a threshold, the display is normalized so the largest weight always appears white</li>
+          </ul>
+
+          <h3>What to Watch For</h3>
+          <p>
+            <strong>At the start:</strong> The checkerboard is uniformly dark (all weights near zero). The arm moves chaotically.
+          </p>
+
+          <p>
+            <strong>After 5 minutes:</strong> Some diagonal squares begin to brighten. The arm's movements become less random.
+          </p>
+
+          <p>
+            <strong>After 10-15 minutes:</strong> The diagonal becomes distinctly brighter than most off-diagonal squares. The arm moves smoothly in repeating patterns. The orthogonality index rises from ~0.25 toward ~0.70 or higher.
+          </p>
+
+          <p>
+            <strong>What perfect orthogonality would look like:</strong> Only the diagonal would be white; all other squares would be black. Click the <strong>ORTHOGONALIZE</strong> button to see this instantly (though this defeats the educational purpose of watching reorganization work).
+          </p>
+        </div>
+      </details>
+
+      <!-- Reference Signals and Disturbances -->
+      <details class="collapsible-section">
+        <summary>Reference Signals and Disturbances</summary>
+        <div class="section-content">
+          <h3>Three Reference Signal Modes</h3>
+
+          <h4>1. Jump Mode</h4>
+          <p>
+            Every 5000 iterations (~8 seconds), all reference signals jump to new random values within the physical limits of each joint. This produces jerky, unpredictable movements initially, which gradually become smoother as reorganization proceeds.
+          </p>
+
+          <h4>2. Smooth Mode (Default, Tai Chi Pattern)</h4>
+          <p>
+            Reference signals follow preset sinusoidal patterns over 100,000 points (~3 minutes per cycle). The first five joint angles follow smooth curves that, when orthogonality is achieved, produce movements resembling Tai Chi exercises.
+          </p>
+
+          <p class="anecdote">
+            <em>At a conference in Guangzhou, China, in 2006, an audience of Chinese scholars and students recognized the stabilized arm movement pattern as a simple Tai Chi exercise as soon as it became regular, and were amused. The resemblance was made just close enough to be suggestive.</em> — W.T. Powers
+          </p>
+
+          <p>
+            The smooth patterns are defined by:
+          </p>
+          <ul>
+            <li>System 1 (Shoulder Roll): constant at 1024</li>
+            <li>System 2 (Shoulder Pitch): -1024 + 1024×sin(θ)</li>
+            <li>System 3 (Shoulder Yaw): 512 + 512×sin(θ + π/4)</li>
+            <li>System 4 (Elbow Pitch): 312 - 1524×(sin(θ) + 0.2×sin(3θ))</li>
+            <li>System 5 (Forearm Roll): -1000×sin(θ - π/4)</li>
+            <li>Systems 6-11: 0 (no movement)</li>
+            <li>Systems 12-14: constant finger positions</li>
+          </ul>
+
+          <h4>3. Constant Mode (Manual Control)</h4>
+          <p>
+            All reference signals freeze. You can click and drag any red reference circle in the control systems display to manually adjust that system's reference signal. Early in reorganization, moving one reference causes many joints to move (crosstalk). After reorganization, moving one reference affects primarily that joint alone.
+          </p>
+
+          <h3>Disturbances</h3>
+          <p>
+            When enabled, smoothed random disturbances are continuously applied to each joint angle. These are triple-smoothed random values, changing slowly. They represent environmental forces, inertia, and other unpredictable factors. Good control systems must cancel these disturbances to maintain the controlled variable near its reference level.
+          </p>
+        </div>
+      </details>
+
+      <!-- The Orthogonality Index -->
+      <details class="collapsible-section">
+        <summary>The Orthogonality Index</summary>
+        <div class="section-content">
+          <p>
+            The orthogonality index provides a single number quantifying how well-organized the output weight matrix has become. It is calculated as:
+          </p>
+
+          <div class="equation">
+            Ortho = √(Σ<sub>diagonal</sub> Wo[i,i]² / Σ<sub>all</sub> Wo[i,j]²)
+          </div>
+
+          <p>
+            This equals the square root of (sum of squared weights on the diagonal) divided by (sum of all squared weights).
+          </p>
+
+          <h3>Interpreting the Index</h3>
+          <ul>
+            <li><strong>0.0</strong> — No weight on the diagonal (worst case, never happens)</li>
+            <li><strong>0.25</strong> — Initial value (weights uniformly distributed)</li>
+            <li><strong>0.50</strong> — Improvement beginning to show</li>
+            <li><strong>0.70</strong> — Substantial progress; arm moving smoothly</li>
+            <li><strong>0.85+</strong> — Excellent control; minimal crosstalk</li>
+            <li><strong>1.0</strong> — Perfect orthogonality (only diagonal elements nonzero)</li>
+          </ul>
+
+          <p>
+            As reorganization proceeds, you'll see the orthogonality index gradually climb from around 0.25 toward 0.70-0.85. The rate depends on the reorganization gain and the complexity of the reference signal patterns.
+          </p>
+        </div>
+      </details>
+
+      <!-- What This Demonstrates -->
+      <details class="collapsible-section">
+        <summary>What This Demonstration Proves</summary>
+        <div class="section-content">
+          <h3>Reorganization Scales to High Dimensions</h3>
+          <p>
+            The E. coli reorganization method works in 14 dimensions as readily as in 3. Each of the 14 control systems independently navigates a 14-dimensional parameter space (its 14 output weights), using only local error information. No system needs to know what the others are doing, yet they collectively discover a coordinated solution.
+          </p>
+
+          <h3>No Gradients, No Matrix Inversions, No Explicit Coordination</h3>
+          <p>
+            Traditional motor control theories propose that the brain calculates inverse kinematics—solving sets of simultaneous equations to determine which joint angles will produce a desired fingertip position. This requires computing matrix inverses, handling singularities, and performing sophisticated real-time calculations.
+          </p>
+
+          <p>
+            PCT offers a radically simpler alternative: each control system independently reduces its own error through reorganization. The nervous system doesn't need to "know" the kinematics of the arm. It merely needs to sense what is happening and adjust what isn't working. The mathematics emerge from the physics, not from neural computation.
+          </p>
+
+          <h3>Learning Without Understanding</h3>
+          <p>
+            Perhaps most remarkable: the control systems don't "know" they're controlling an arm. They don't "understand" that moving certain weights affects certain joints. They simply reduce error by random reorganization. The fact that this produces graceful, coordinated movement is a consequence of the hierarchical control structure and the physics of the arm itself.
+          </p>
+
+          <p>
+            This is learning without understanding—or perhaps more accurately, <em>understanding embedded in the control structure itself</em>, not requiring representation in the controller's "knowledge."
+          </p>
+
+          <h3>The Worst-Case Test</h3>
+          <p>
+            This model represents a worst case: in reality, single joint angles in an arm are affected by several muscles, and a single muscle can affect several joint angles. The truth is somewhere between the one-to-one case and this extreme many-to-many case. If reorganization works in this extreme situation (which it does), it will work better and faster in the real nervous system.
+          </p>
+        </div>
+      </details>
+
+      <!-- Experimental Suggestions -->
+      <details class="collapsible-section">
+        <summary>Experiments to Try</summary>
+        <div class="section-content">
+          <ol class="experiment-list">
+            <li>
+              <strong>Watch the initial chaos:</strong> Start the simulation and observe the arm's clumsy, uncoordinated movements. Notice that the green perceptual circles don't track the red reference signals at all.
+            </li>
+            <li>
+              <strong>Monitor the checkerboard:</strong> Watch as diagonal elements gradually brighten while off-diagonal elements remain dark. This visualizes the discovery of appropriate output weights.
+            </li>
+            <li>
+              <strong>Compare with perfect orthogonality:</strong> Let reorganization run for 5 minutes, then pause and click ORTHOGONALIZE. Notice how much smoother the movements become. Then reset and appreciate what reorganization was working toward.
+            </li>
+            <li>
+              <strong>Test manual control before and after:</strong>
+              <ul>
+                <li>Early in reorganization: Switch to Constant mode and try manually moving one reference signal (click and drag a red circle). Notice how many joints move chaotically.</li>
+                <li>After 15 minutes: Try the same thing. Now only the corresponding joint moves smoothly.</li>
+              </ul>
+            </li>
+            <li>
+              <strong>Turn disturbances on and off:</strong> Notice that with disturbances on, reorganization must discover weights that not only control the joints but also cancel environmental disturbances. This makes the task harder but produces more robust control.
+            </li>
+            <li>
+              <strong>Adjust reorganization gain:</strong> Lower values make reorganization slower but perhaps more stable. Higher values speed up the process but may cause instability.
+            </li>
+            <li>
+              <strong>Long-term evolution:</strong> Leave the simulation running for 30+ minutes. Watch the orthogonality index creep upward and the arm movements become increasingly graceful.
+            </li>
+          </ol>
+        </div>
+      </details>
+
+      <!-- Canvas Displays -->
+      <div class="canvas-section">
+        <h3>3D Arm Visualization</h3>
+        <canvas id="arm-canvas" width="600" height="600"></canvas>
+        <div class="canvas-caption">The disembodied arm in 3D space</div>
+      </div>
+
+      <div class="canvas-section">
+        <h3>Control Systems (Reference / Perception / Disturbance)</h3>
+        <canvas id="control-sys-canvas" width="600" height="500"></canvas>
+        <div class="canvas-legend">
+          <span class="legend-item"><span class="legend-circle" style="background-color: red;"></span> Reference Signal</span>
+          <span class="legend-item"><span class="legend-circle" style="background-color: green;"></span> Perceptual Signal</span>
+          <span class="legend-item"><span class="legend-circle" style="background-color: navy;"></span> Disturbance</span>
+        </div>
+      </div>
+
+      <div class="canvas-section">
+        <h3>Output Weight Matrix (Checkerboard)</h3>
+        <canvas id="weight-matrix-canvas" width="600" height="600"></canvas>
+        <div class="canvas-caption">Brightness shows weight magnitude. Watch diagonal elements brighten.</div>
+      </div>
+
+      <div class="canvas-section">
+        <h3>RMS Error Over Time (Logarithmic Scale)</h3>
+        <canvas id="error-plot-canvas" width="600" height="300"></canvas>
+        <div class="canvas-caption">Error should trend downward as reorganization proceeds</div>
+      </div>
+
+    </div>
+
+    <!-- Control Panel -->
+    <div class="control-panel">
+      <h2>Controls</h2>
+
+      <!-- Action Buttons -->
+      <div class="control-section">
+        <h3>Actions</h3>
+        <div class="button-group">
+          <button id="run-btn" class="control-btn primary">RUN</button>
+          <button id="pause-btn" class="control-btn">PAUSE</button>
+          <button id="reset-btn" class="control-btn">RESET</button>
+        </div>
+      </div>
+
+      <!-- Reference Signal Mode -->
+      <div class="control-section">
+        <h3>Reference Signals</h3>
+        <label class="radio-label">
+          <input type="radio" name="ref-mode" value="jump">
+          Jump (random every 5000 iterations)
+        </label>
+        <label class="radio-label">
+          <input type="radio" name="ref-mode" value="smooth" checked>
+          Smooth (Tai Chi pattern)
+        </label>
+        <label class="radio-label">
+          <input type="radio" name="ref-mode" value="constant">
+          Constant (manual control via click-drag)
+        </label>
+      </div>
+
+      <!-- Reorganization Control -->
+      <div class="control-section">
+        <h3>Reorganization</h3>
+        <label class="radio-label">
+          <input type="radio" name="reorg" value="off">
+          Off
+        </label>
+        <label class="radio-label">
+          <input type="radio" name="reorg" value="on" checked>
+          On
+        </label>
+        <label>
+          Reorg Gain: <span id="reorg-gain-value">25</span>
+          <input type="range" id="reorg-gain" min="1" max="100" value="25" step="1">
+        </label>
+      </div>
+
+      <!-- Disturbances -->
+      <div class="control-section">
+        <h3>Disturbances</h3>
+        <label class="radio-label">
+          <input type="radio" name="dist" value="off">
+          Off
+        </label>
+        <label class="radio-label">
+          <input type="radio" name="dist" value="on" checked>
+          On
+        </label>
+      </div>
+
+      <!-- Gain Controls -->
+      <div class="control-section">
+        <h3>Control Gain</h3>
+        <label>
+          Gain: <span id="control-gain-value">10</span>
+          <input type="range" id="control-gain" min="1" max="50" value="10" step="1">
+        </label>
+      </div>
+
+      <!-- Orthogonalize Button -->
+      <div class="control-section">
+        <button id="ortho-btn" class="control-btn secondary">ORTHOGONALIZE (Skip to Perfect)</button>
+        <p class="control-hint">
+          Instantly set output weights to perfect orthogonality. Use this to see the goal of reorganization.
+        </p>
+      </div>
+
+      <!-- Statistics Display -->
+      <div class="stats-display">
+        <h3>Statistics</h3>
+        <div class="stat-row">
+          <span class="stat-label">Status:</span>
+          <span class="stat-value" id="status-text">Ready</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Iterations:</span>
+          <span class="stat-value" id="iters-value">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">RMS Error:</span>
+          <span class="stat-value" id="error-value">0.0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">RMS Output:</span>
+          <span class="stat-value" id="output-value">0.0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Orthogonality:</span>
+          <span class="stat-value" id="ortho-value">0.00</span>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script src="demo8.js"></script>
+</body>
+</html>

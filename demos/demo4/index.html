@@ -2,49 +2,156 @@
 <html>
 
 <head>
-  <script src="demo4.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" type="text/css" href="../../common/style.css">
   <link rel="stylesheet" type="text/css" href="style.css">
+  <script src="../../common/menu.js"></script>
+  <script src="demo4.js"></script>
 
+  <title>Nonadaptive Adaptive Control</title>
 
-  <title>Non-Adaptive</title>
+  <!-- Eruda Console for Mobile Debugging -->
+  <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
+  <script>eruda.init();</script>
 </head>
 
 <body>
-
-  <div>
+  <center>
     <div id="menulink"></div>
+  </center>
+  <h1 class="main-title">Nonadaptive Adaptive Control</h1>
+
+  <div id="main_frame">
+    <p>
+      This demonstration reveals a remarkable property of negative feedback control systems: they can <strong>appear to adapt</strong> to changing environments without actually changing their internal characteristics at all. This challenges a long-held assumption in engineering psychology about how human control systems work.
+    </p>
+
+    <h2>The Classic McRuer & Jex Experiment (1967)</h2>
+    <p>
+      In the 1960s, engineering psychologists Duane McRuer and Henry Jex conducted experiments where human subjects controlled loads with different physical properties (mass, damping, springs). By analyzing frequency responses, they observed that human control characteristics changed dramatically:
+    </p>
+    <ul>
+      <li>With a <strong>spring load</strong> (proportional), humans showed "leading" behavior (gain decreased with frequency)</li>
+      <li>With <strong>damping only</strong> (single-integral), humans showed flat frequency response</li>
+      <li>With a <strong>mass load</strong> (double-integral), humans showed "lagging" behavior (gain increased with frequency)</li>
+    </ul>
+    <p>
+      They concluded that humans were actively adapting their control strategies to match the load characteristics. <strong>But as this demonstration shows, that conclusion was based on an illusion.</strong>
+    </p>
+
+    <h2>The Two-Level Hierarchical Control System</h2>
+    <p>
+      This demo implements a simple two-level control hierarchy that approximates vertebrate spinal control systems:
+    </p>
+    <ul>
+      <li><strong>Level 1 (Velocity Control):</strong> Controls perception of velocity by varying force applied to the mass. This is analogous to phasic stretch receptors in muscles that report rate of muscle lengthening.</li>
+      <li><strong>Level 2 (Position Control):</strong> Controls perception of position by varying the reference signal sent to the velocity control system. This is analogous to static stretch receptors that report muscle length.</li>
+    </ul>
+    <p>
+      The key insight: when the load properties change, the control system's <strong>internal characteristics remain constant</strong>, but its <strong>apparent behavior</strong> changes dramatically due to the negative feedback dynamics.
+    </p>
+
+    <h2>Interactive Demonstration</h2>
+    <p>
+      Below you'll see a time plot showing how the system responds when the target position (gray) steps from 0 to a new value. The plot displays:
+    </p>
+    <ul>
+      <li><strong style="color: red;">Red line</strong> - Position of the mass</li>
+      <li><strong style="color: green;">Green line</strong> - Velocity of the mass (scaled to fit)</li>
+      <li><strong style="color: blue;">Blue line</strong> - Force applied by the control system (scaled to fit)</li>
+      <li><strong style="color: gray;">Gray line</strong> - Target position reference signal</li>
+    </ul>
 
     <div id="main_box">
       <svg id="plot"></svg>
       <input id="bode" type='button' value="Update bode plots" style="position: absolute; top: 520px; left: 50px">
     </div>
 
+    <h3>Control System Parameters</h3>
+    <p>
+      The two sliders at the top control the gain factors of the hierarchical control system. <strong>These are the only adjustable properties of the control system itself:</strong>
+    </p>
+    <ul>
+      <li><strong>Position gain (Kp)</strong> - How strongly the position control system responds to position errors. Try maximum values (around 20) for best control.</li>
+      <li><strong>Velocity gain (Kv)</strong> - How strongly the velocity control system responds to velocity errors. Try maximum values (around 500) for best control.</li>
+    </ul>
+    <p>
+      <strong>Important:</strong> Set both gains to maximum to see the clearest effects in the following experiments. Notice how quickly and accurately the red line (position) matches the gray line (target) when gains are high.
+    </p>
+
+    <h3>Load Parameters</h3>
+    <p>
+      The next three sliders control the physical properties of the environment (the load being controlled). These represent the mass-spring-damper system:
+    </p>
+    <ul>
+      <li><strong>Mass (M)</strong> - Inertia of the load. Higher values mean more force is needed to achieve the same acceleration. Try increasing from 0.2 to 20 (100x increase!).</li>
+      <li><strong>Spring constant (Ks)</strong> - Restoring force that pulls the mass back toward position zero. Like the mass being suspended between two springs.</li>
+      <li><strong>Damping constant (Kd)</strong> - Viscous resistance proportional to velocity. Like moving the mass through thick syrup.</li>
+    </ul>
+
+    <h3>Observing "Adaptation" Without Adaptation</h3>
+    <p>
+      <strong>Try this experiment:</strong>
+    </p>
+    <ol>
+      <li>Set both control gains to maximum (Position gain = 20, Velocity gain = 500)</li>
+      <li>Set all three load parameters to their minimum values (Mass ≈ 0.2, Spring = 0, Damping = 0)</li>
+      <li>Watch the time plot. Notice how the position (red) quickly reaches the target (gray)</li>
+      <li>Now increase the Mass slider all the way to 20 (100x increase!)</li>
+      <li><strong>Observe:</strong> The position still reaches the target almost as quickly! But look at the blue line (force) - it has changed dramatically, showing a large initial spike and strong braking.</li>
+    </ol>
+    <p>
+      The control system <strong>did not change any of its internal characteristics</strong> (the two gain factors stayed constant), yet it automatically adjusted its force pattern to compensate for the massive increase in load. This is the power of negative feedback - it compensates for environmental changes without needing to "know" about them or adapt to them.
+    </p>
+    <p>
+      You can verify this with spring and damping changes too - they have large effects on the force pattern (blue line) but relatively small effects on position tracking (red line).
+    </p>
+
+    <h2>Bode Plot Analysis</h2>
+    <p>
+      Click the "Update bode plots" button to perform a frequency analysis similar to the original McRuer & Jex experiments. The system will automatically test three load conditions:
+    </p>
+    <ul>
+      <li><strong>Left plot - Proportional Load (Spring alone, Ks=250):</strong> Only spring constant is non-zero</li>
+      <li><strong>Middle plot - Single-Integral Load (Damping alone, Kd=100):</strong> Only damping constant is non-zero</li>
+      <li><strong>Right plot - Double-Integral Load (Mass alone, M=20.2):</strong> Only mass is large</li>
+    </ul>
+    <p>
+      Each plot shows two curves:
+    </p>
+    <ul>
+      <li><strong style="color: red;">Red curve (top)</strong> - Gain in decibels (output amplitude / input amplitude)</li>
+      <li><strong style="color: blue;">Blue curve (bottom)</strong> - Phase shift in degrees</li>
+    </ul>
+    <p>
+      <strong>The Illusion Revealed:</strong> The three plots show dramatically different frequency responses:
+    </p>
+    <ul>
+      <li><strong>Spring load:</strong> Gain <em>decreases</em> at 20 dB/decade (leading behavior)</li>
+      <li><strong>Damping load:</strong> Gain is <em>flat</em> across frequencies (proportional behavior)</li>
+      <li><strong>Mass load:</strong> Gain <em>increases</em> at 20 dB/decade (lagging behavior)</li>
+    </ul>
+    <p>
+      <strong>Yet the control system's internal characteristics haven't changed at all!</strong> The same two gain factors produced all three very different frequency responses. What McRuer and Jex measured was not adaptation of the human control system, but rather the natural consequence of a hierarchical negative feedback control system interacting with different environmental dynamics.
+    </p>
+
+    <h2>Why This Matters</h2>
+    <p>
+      <strong>Evolutionary Advantage:</strong> Negative feedback control systems don't need complex adaptive mechanisms to handle environmental variation. This makes them far more likely to evolve through natural selection than systems that must actively analyze and adapt to every environmental change.
+    </p>
+    <p>
+      <strong>Robustness:</strong> Control systems are naturally robust against changes in the environment. They continue to control well across a wide range of conditions without any internal modifications.
+    </p>
+    <p>
+      <strong>Simpler Architecture:</strong> A system that appears to adapt might actually be just a well-designed control system doing what control systems naturally do. This is far simpler than building explicit adaptive mechanisms.
+    </p>
+    <p>
+      <strong>Note:</strong> This doesn't mean adaptation and learning aren't important - they clearly are. But it does mean that much less adaptation is required than previously thought. Control systems can handle a wide range of environmental variation "for free" through their feedback structure, reserving adaptive mechanisms for truly novel or extreme conditions.
+    </p>
+
   </div>
+
 </body>
-
-<script>
-  var xhr = new XMLHttpRequest();
-  xhr.open('GET', '/common/menu.html', true);
-  xhr.onreadystatechange = function () {
-    if (this.readyState !== 4) return;
-    if (this.status !== 200) return;
-    document.getElementById('menulink').innerHTML = this.responseText;
-  };
-  xhr.send();
-  (function (i, s, o, g, r, a, m) {
-    i['GoogleAnalyticsObject'] = r;
-    i[r] = i[r] || function () {
-      (i[r].q = i[r].q || []).push(arguments)
-    }, i[r].l = 1 * new Date();
-    a = s.createElement(o),
-      m = s.getElementsByTagName(o)[0];
-    a.async = 1;
-    a.src = g;
-    m.parentNode.insertBefore(a, m)
-  })(window, document, 'script', '//www.google-analytics.com/analytics.js', 'ga');
-
-  ga('create', 'UA-64080149-1', 'auto');
-  ga('send', 'pageview');
-</script>
 
 </html>

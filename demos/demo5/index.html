@@ -1,41 +1,202 @@
 <!DOCTYPE html>
 <html>
+
 <head>
-    <script src="demo5.js"></script>
-    <link rel="stylesheet" type="text/css" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" type="text/css" href="../../common/style.css">
+  <link rel="stylesheet" type="text/css" href="style.css">
+  <script src="../../common/menu.js"></script>
 
+  <title>Multidimensional Control</title>
 
-  <title>Three Systems</title>
+  <!-- Eruda Console for Mobile Debugging -->
+  <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
+  <script>eruda.init();</script>
 </head>
 
 <body>
+  <center>
+    <div id="menulink"></div>
+  </center>
+  <h1 class="main-title">Multidimensional Control</h1>
 
-  <div id = "menulink"></div>
+  <div id="main_frame">
+    <p>
+      This demonstration explores how multiple control systems can work in parallel at the same level, each controlling a different "dimension" or aspect of the same environment. Unlike the hierarchical systems in Demo 4, these systems operate side-by-side, but they face a challenging problem: their actions can disturb each other.
+    </p>
 
-    <div id = "main_box" style = "width: 800px; height : 600px; position:relative; margin:auto;">
+    <h2>The Problem: Coupling and Interference</h2>
+    <p>
+      Imagine you want to independently control multiple aspects of an object—its position, color, temperature, and price. In an ideal world, changing one aspect wouldn't affect the others. But in reality, dimensions are often <strong>coupled</strong>:
+    </p>
+    <ul>
+      <li>Change the <strong>color of a steak</strong> from red to green, and its <strong>price</strong> will drop dramatically</li>
+      <li>Move an object <strong>left</strong>, and if other systems are also acting, the <strong>up/down position</strong> might be disturbed</li>
+      <li>Increase the <strong>temperature</strong> of metal, and its <strong>size</strong> changes (thermal expansion)</li>
+    </ul>
+    <p>
+      When control systems share the same environment, one system's corrective actions can disturb what other systems are trying to control. If not handled properly, this creates <strong>instability</strong>—systems fighting each other in an escalating conflict.
+    </p>
 
-<h2>Three systems</h2>
+    <h2>Solutions: Achieving Orthogonality</h2>
+    <p>
+      The key to stable multidimensional control is <strong>orthogonality</strong>—making the controlled variables as independent as possible. There are several approaches:
+    </p>
 
+    <h3>1. Physical Orthogonality</h3>
+    <p>
+      Design the physical system so that each control system affects only its own variable. This is the ideal but often impossible in real systems.
+    </p>
+
+    <h3>2. Feed-forward Compensation</h3>
+    <p>
+      If an action disturbs another system, add a compensating effect that cancels the disturbance. This "feed-forward" approach can work even when perfect orthogonality is impossible.
+    </p>
+
+    <h3>3. Perceptual Orthogonality (The Key Insight)</h3>
+    <p>
+      Even when environmental variables are tightly coupled, we can achieve orthogonality by <strong>redefining what each system perceives and controls</strong>. This is done through weighted combinations of multiple sensory inputs.
+    </p>
+
+    <h2>The Mathematical Model</h2>
+    <p>
+      Consider three control systems and three environmental variables (EV1, EV2, EV3). Each system:
+    </p>
+    <ul>
+      <li><strong>Senses</strong> all three environmental variables with different weights</li>
+      <li><strong>Acts on</strong> all three environmental variables with corresponding weights</li>
+      <li><strong>Controls</strong> a weighted combination that's different from the others</li>
+    </ul>
+
+    <h3>Input Functions (Perception)</h3>
+    <p>
+      Each perceptual signal is a weighted sum of environmental variables:
+    </p>
+    <pre style="background: #f5f5f5; padding: 15px; border-radius: 5px; margin: 15px 0;">
+P1 = j11 × EV1 + j12 × EV2 + j13 × EV3
+P2 = j21 × EV1 + j22 × EV2 + j23 × EV3
+P3 = j31 × EV1 + j32 × EV2 + j33 × EV3</pre>
+
+    <h3>Output Functions (Action)</h3>
+    <p>
+      Each system's action affects all environmental variables with weights matching its input weights:
+    </p>
+    <pre style="background: #f5f5f5; padding: 15px; border-radius: 5px; margin: 15px 0;">
+k11 = j11,  k12 = j12,  k13 = j13  (for System 1)
+k21 = j21,  k22 = j22,  k23 = j23  (for System 2)
+k31 = j31,  k32 = j32,  k33 = j33  (for System 3)</pre>
+
+    <p>
+      <strong>Critical Rule:</strong> Output weights must match input weights for the same environmental variable. This ensures negative feedback in all loops. The mystery is: how could a biological system achieve this correspondence when input and output functions are in different physical locations (different neurons)?
+    </p>
+
+    <h2>Virtual Controlled Quantities</h2>
+    <p>
+      Here's the profound insight: <strong>what each system controls doesn't exist as a single physical entity in the environment</strong>. Each system controls a <strong>virtual quantity</strong>—a weighted combination of multiple environmental variables.
+    </p>
+    <p>
+      These virtual quantities (Q1, Q2, Q3) are created by the weighting patterns in the input functions. They're real in the sense that they can be:
+    </p>
+    <ul>
+      <li>Disturbed by physical influences in the environment</li>
+      <li>Controlled by varying the system's actions</li>
+      <li>Maintained at reference levels despite disturbances</li>
+    </ul>
+    <p>
+      But they don't exist as separate objects "out there"—they're <strong>aspects</strong> of reality created by the perceiving organism.
+    </p>
+
+    <h2>Interactive Demonstration</h2>
+
+    <div style="text-align: center; margin: 20px 0;">
+      <button id="new-weights-btn" class="mode-btn" style="margin-right: 10px;">New Weights</button>
+      <button id="start-btn" class="mode-btn">Stop</button>
     </div>
 
-    </body>
-  <script>
-     var xhr= new XMLHttpRequest();
-    xhr.open('GET', '/menu.html', true);
-    xhr.onreadystatechange= function() {
-      if (this.readyState!==4) return;
-      if (this.status!==200) return;
-      document.getElementById('menulink').innerHTML= this.responseText;
-    };
-    xhr.send();
-  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
-  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
-  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
-  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+    <div id="diagram-container">
+      <svg id="diagram" class="responsive-svg"></svg>
+    </div>
 
-  ga('create', 'UA-64080149-1', 'auto');
-  ga('send', 'pageview');
+    <div id="plot-container">
+      <h3 style="text-align: center; margin-top: 30px;">Signal History (Click labels to toggle)</h3>
+      <svg id="plot-svg" class="responsive-svg"></svg>
+    </div>
 
-</script>
+    <h3>How to Use</h3>
+    <p>
+      The demo shows three control systems (Yellow, Red, Green) with randomly assigned weights. You can:
+    </p>
+    <ul>
+      <li><strong>Adjust references</strong> (R): Drag the numbers next to each system to set what it wants to perceive</li>
+      <li><strong>Apply disturbances</strong> (D1, D2, D3): Drag the disturbance values to perturb the environmental variables</li>
+      <li><strong>Generate new weights:</strong> Click "New Weights" to create a new random weight configuration</li>
+      <li><strong>Toggle plot signals:</strong> Click on signal labels (P, E, Qo, EV1, EV2, EV3) to show/hide them in the plot</li>
+    </ul>
+
+    <h3>What You'll Observe</h3>
+    <p>
+      <strong>Independent Control:</strong> Despite sharing the same environment, each system successfully controls its own perceptual signal independently. Adjusting Reference 1 changes P1 without materially changing P2 or P3.
+    </p>
+    <p>
+      <strong>All Variables Change:</strong> When you change one reference signal, all three environmental variables (EV1, EV2, EV3) will change. None matches the perceptual signal exactly—each perception is a unique blend of all three environmental variables.
+    </p>
+    <p>
+      <strong>Mutual Disturbance:</strong> Watch the action values (Qo) for all three systems when you adjust one reference. The other systems' actions change too, indicating they're being disturbed and compensating.
+    </p>
+    <p>
+      <strong>Varying Orthogonality:</strong> Click "New Weights" repeatedly to generate new random weight configurations. You'll notice some weight combinations work much better than others. When orthogonality is low:
+    </p>
+    <ul>
+      <li>Actions (Qo) become much larger (systems working harder)</li>
+      <li>Error correction takes longer</li>
+      <li>Systems approach conflict (actions may reach ±2000 limit)</li>
+    </ul>
+    <p>
+      <strong>Near-Conflict:</strong> Pure conflict (two systems trying to control the exact same thing in opposite ways) is nearly impossible with random weights. But near-conflict causes major problems—the "organism" is in trouble when actions become huge.
+    </p>
+
+    <h2>The Deep Philosophical Question</h2>
+    <p>
+      This demonstration reveals something profound about perception and reality:
+    </p>
+    <blockquote style="background: #f9f9f9; border-left: 4px solid #333; padding: 15px; margin: 20px 0; font-style: italic;">
+      "The aspects of the environment that control systems perceive and control are created by the weighting patterns in their input functions. These perceptions are real and can be controlled, but they don't exist as separate physical entities in the environment—they're manufactured by the perceiving system."
+    </blockquote>
+    <p>
+      This raises a fundamental epistemological question: <strong>Is the world we perceive related to what actually exists "out there," or do we simply impose our own idiosyncratic organization on raw sensory inputs?</strong>
+    </p>
+    <p>
+      If an organism evolved with random input weights (as in this demo), it would create its own aspects of reality that might bear no relationship to any "natural kinds" or meaningful structure in the environment. Yet those aspects would be perfectly controllable and perfectly real to the organism.
+    </p>
+
+    <h2>The Next Step: Reorganization</h2>
+    <p>
+      This demo shows that randomly weighted systems <em>can</em> achieve control, but not efficiently. Some weight combinations lead to massive interference and near-conflict. How could an organism find better weights without "divine intervention" from a designer?
+    </p>
+    <p>
+      The answer lies in a process called <strong>Reorganization</strong>—a mechanism that allows systems to improve their weights and connections over time, gradually discovering configurations that reduce conflict and improve control. This will be explored in the next chapters.
+    </p>
+
+    <h2>Key Takeaways</h2>
+    <ul>
+      <li><strong>Multiple dimensions:</strong> Real organisms control many aspects of their environment simultaneously</li>
+      <li><strong>Coupling creates problems:</strong> Actions in one dimension can disturb others</li>
+      <li><strong>Orthogonality is key:</strong> Independent control requires making perceptions as uncorrelated as possible</li>
+      <li><strong>Weighted perception:</strong> Each system senses multiple variables with unique weights</li>
+      <li><strong>Matching weights:</strong> Output weights must correspond to input weights for stable negative feedback</li>
+      <li><strong>Virtual quantities:</strong> What's controlled doesn't exist as a single entity—it's an aspect created by weighting</li>
+      <li><strong>Created reality:</strong> Perceptions are manufactured by the perceiver, not simply detected in the environment</li>
+      <li><strong>Random works (sort of):</strong> Even random weights can achieve control, but efficiency varies widely</li>
+      <li><strong>Conflict is costly:</strong> Poor weight choices lead to huge actions and slow control</li>
+      <li><strong>Evolution needed:</strong> Better mechanisms (like Reorganization) are needed to find good weight combinations</li>
+    </ul>
+
+  </div>
+
+</body>
+
+<script src="../../js/snap.svg.js"></script>
+<script src="demo5.js?v=3"></script>
 
 </html>
