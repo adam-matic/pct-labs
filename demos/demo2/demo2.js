@@ -488,8 +488,8 @@ function gen_box(c, gen, x, y) {
 
   var text_random = c.text(x + 10, y + 18, "Random").attr(tattr);
   var pv = par('val', [x + 10, y + 42], -15, 15, 2, "Constant:");
-  var pa = par('a', [x + 10, y + 66], 0, 15, 2, "Sine a:");
-  var pf = par('f', [x + 120, y + 66], 0, 15, 2, "f:");
+  var pa = par('a', [x + 10, y + 66], 0, 15, 2, "a:");
+  var pf = par('f', [x + 90, y + 66], 0, 15, 2, "f:");
   pf.number.attr('fill', 'gray');
   pa.number.attr('fill', 'gray');
   pv.number.attr('fill', 'gray');
