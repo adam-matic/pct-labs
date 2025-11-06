@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" type="text/css" href="../../common/style.css">
+  <link rel="stylesheet" type="text/css" href="style.css">
+  <script src="../../common/menu.js"></script>
+
+  <title>Interactive Node Diagram</title>
+
+  <!-- Eruda Console for Mobile Debugging -->
+  <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
+  <script>eruda.init();</script>
+</head>
+
+<body>
+  <center>
+    <div id="menulink"></div>
+  </center>
+
+  <div id="main_frame">
+    <h2>Interactive Block Diagram with Parameters</h2>
+    <p>Click or tap on any function box to adjust its parameters using sliders.</p>
+
+    <!-- Diagram Container -->
+    <div id="diagram-container">
+      <svg id="diagram" viewBox="0 0 600 400" class="svg-bg responsive-svg"></svg>
+    </div>
+
+    <!-- Parameter Panel (hidden by default) -->
+    <div id="parameter-panel" class="parameter-panel hidden">
+      <h3 id="panel-title">Parameters</h3>
+      <div id="panel-content"></div>
+      <button id="close-panel">Close</button>
+    </div>
+
+    <!-- Plot Area -->
+    <div id="plot-container">
+      <svg id="plot" viewBox="0 0 600 200" class="responsive-svg"></svg>
+    </div>
+  </div>
+
+</body>
+
+<script src="../../js/snap.svg.js"></script>
+<script src="../../js/lib.js"></script>
+<script src="demo14.js"></script>
+
+</html>

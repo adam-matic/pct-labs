@@ -1,0 +1,186 @@
+/* Main container */
+#main_frame {
+  width: 100%;
+  max-width: 800px;
+  margin: 20px auto;
+  padding: 0 20px;
+  box-sizing: border-box;
+}
+
+h2 {
+  color: var(--text-primary);
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+p {
+  color: var(--text-primary);
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+/* Diagram Container */
+#diagram-container {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Responsive SVG styling */
+.responsive-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+#diagram {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Parameter Panel */
+.parameter-panel {
+  background: var(--bg-tertiary);
+  border: 2px solid var(--link-color);
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  transition: all 0.3s ease;
+}
+
+.parameter-panel.hidden {
+  display: none;
+}
+
+.parameter-panel h3 {
+  color: var(--text-primary);
+  margin-top: 0;
+  margin-bottom: 16px;
+  font-size: 20px;
+  border-bottom: 2px solid var(--link-color);
+  padding-bottom: 8px;
+}
+
+.parameter-control {
+  margin-bottom: 20px;
+}
+
+.parameter-control label {
+  display: block;
+  color: var(--text-primary);
+  font-weight: 600;
+  margin-bottom: 8px;
+  font-size: 16px;
+}
+
+.parameter-control input[type="range"] {
+  width: 100%;
+  height: 8px;
+  border-radius: 5px;
+  background: var(--bg-secondary);
+  outline: none;
+  -webkit-appearance: none;
+  margin-bottom: 8px;
+}
+
+.parameter-control input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--link-color);
+  cursor: pointer;
+}
+
+.parameter-control input[type="range"]::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--link-color);
+  cursor: pointer;
+  border: none;
+}
+
+.parameter-value {
+  display: inline-block;
+  color: var(--text-primary);
+  font-family: monospace;
+  font-size: 18px;
+  font-weight: bold;
+  background: var(--bg-secondary);
+  padding: 4px 12px;
+  border-radius: 4px;
+  min-width: 80px;
+  text-align: center;
+}
+
+#close-panel {
+  padding: 10px 24px;
+  font-size: 16px;
+  font-family: inherit;
+  border: 2px solid var(--text-primary);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  cursor: pointer;
+  border-radius: 5px;
+  transition: all 0.3s ease;
+  font-weight: 500;
+  width: 100%;
+  margin-top: 10px;
+}
+
+#close-panel:hover {
+  background: var(--text-primary);
+  color: var(--bg-secondary);
+}
+
+/* Plot Container */
+#plot-container {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 10px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Function box hover effects */
+.function-box {
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.function-box:hover {
+  opacity: 0.8;
+}
+
+/* Mobile-specific adjustments */
+@media (max-width: 768px) {
+  #main_frame {
+    max-width: 100%;
+    padding: 0 10px;
+  }
+
+  .parameter-panel h3 {
+    font-size: 18px;
+  }
+
+  .parameter-control label {
+    font-size: 14px;
+  }
+
+  .parameter-value {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  #main_frame {
+    padding: 0 5px;
+  }
+}
