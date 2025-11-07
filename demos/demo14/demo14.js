@@ -105,6 +105,11 @@ function showParameterPanel(functionBox) {
       param.value = newValue;
       valueDisplay.textContent = newValue.toFixed(param.digits || 2);
 
+      // Update the display in the function box
+      if (currentFunctionBox && currentFunctionBox.updateDisplay) {
+        currentFunctionBox.updateDisplay();
+      }
+
       // Call onchange callback if provided
       if (param.onchange) {
         param.onchange(newValue);
@@ -141,8 +146,18 @@ function createFunctionBox(snap_scr, opts) {
     height: opts.height || 60,
     name: opts.name || 'Function',
     parameters: opts.parameters || [],
-    snap: snap_scr
+    snap: snap_scr,
+    paramTexts: [] // Store parameter text elements for updates
   };
+
+  // Calculate height needed for parameters
+  var nameHeight = 20;
+  var paramHeight = 16;
+  var padding = 8;
+  var neededHeight = nameHeight + (box.parameters.length * paramHeight) + padding * 2;
+  if (neededHeight > box.height) {
+    box.height = neededHeight;
+  }
 
   // Create rectangle
   box.rect = snap_scr.rect(box.x, box.y, box.width, box.height, 8, 8).attr({
@@ -152,17 +167,48 @@ function createFunctionBox(snap_scr, opts) {
     cursor: 'pointer'
   });
 
-  // Create text label
-  box.text = snap_scr.text(box.x + box.width / 2, box.y + box.height / 2 + 5, box.name).attr({
-    'font-size': 16,
+  // Create text label for function name
+  box.text = snap_scr.text(box.x + box.width / 2, box.y + nameHeight, box.name).attr({
+    'font-size': 14,
     'font-weight': 'bold',
     'fill': colors.boxText,
     'text-anchor': 'middle',
     'cursor': 'pointer'
   });
 
+  // Create parameter text labels
+  var elements = [box.rect, box.text];
+  box.parameters.forEach(function(param, i) {
+    var yPos = box.y + nameHeight + padding + (i * paramHeight);
+
+    // Parameter name and value text
+    var paramText = snap_scr.text(
+      box.x + box.width / 2,
+      yPos,
+      param.shortName + ': ' + param.value.toFixed(param.digits || 2)
+    ).attr({
+      'font-size': 12,
+      'fill': colors.boxText,
+      'text-anchor': 'middle',
+      'cursor': 'pointer'
+    });
+
+    box.paramTexts.push({
+      element: paramText,
+      param: param
+    });
+    elements.push(paramText);
+  });
+
   // Create group
-  box.group = snap_scr.group(box.rect, box.text).addClass('function-box');
+  box.group = snap_scr.group.apply(snap_scr, elements).addClass('function-box');
+
+  // Update parameter display function
+  box.updateDisplay = function() {
+    box.paramTexts.forEach(function(pt) {
+      pt.element.attr('text', pt.param.shortName + ': ' + pt.param.obj[pt.param.name].toFixed(pt.param.digits || 2));
+    });
+  };
 
   // Click handler
   box.group.click(function() {
@@ -241,16 +287,76 @@ function make_signal_generator() {
     Kf: 1
   };
 
+  // Signal generator values
+  var signalValues = {
+    r: 0,
+    d: 0
+  };
+
   var rgen = make_signal_generator();
   var dgen = make_signal_generator();
+  rgen.val = signalValues.r;
+  dgen.val = signalValues.d;
 
   // Define box positions
   var boxes = {
-    input: { x: 50, y: 50, w: 120, h: 60 },
-    comparator: { x: 240, y: 80, w: 100, h: 40 },
-    output: { x: 420, y: 50, w: 120, h: 60 },
-    feedback: { x: 300, y: 200, w: 120, h: 50 }
+    refGen: { x: 40, y: 20, w: 100, h: 50 },
+    distGen: { x: 40, y: 320, w: 100, h: 50 },
+    input: { x: 200, y: 120, w: 100, h: 60 },
+    comparator: { x: 360, y: 90, w: 100, h: 40 },
+    output: { x: 360, y: 180, w: 100, h: 60 },
+    feedback: { x: 200, y: 270, w: 100, h: 50 }
   };
+
+  // Create reference generator box
+  var refGenBox = createFunctionBox(c, {
+    x: boxes.refGen.x,
+    y: boxes.refGen.y,
+    width: boxes.refGen.w,
+    height: boxes.refGen.h,
+    name: 'Reference',
+    parameters: [
+      {
+        label: 'Reference Value',
+        shortName: 'Value',
+        name: 'r',
+        obj: signalValues,
+        value: signalValues.r,
+        min: -15,
+        max: 15,
+        step: 0.1,
+        digits: 1,
+        onchange: function(val) {
+          rgen.val = val;
+        }
+      }
+    ]
+  });
+
+  // Create disturbance generator box
+  var distGenBox = createFunctionBox(c, {
+    x: boxes.distGen.x,
+    y: boxes.distGen.y,
+    width: boxes.distGen.w,
+    height: boxes.distGen.h,
+    name: 'Disturbance',
+    parameters: [
+      {
+        label: 'Disturbance Value',
+        shortName: 'Value',
+        name: 'd',
+        obj: signalValues,
+        value: signalValues.d,
+        min: -15,
+        max: 15,
+        step: 0.1,
+        digits: 1,
+        onchange: function(val) {
+          dgen.val = val;
+        }
+      }
+    ]
+  });
 
   // Create function boxes with parameters
   var inputBox = createFunctionBox(c, {
@@ -262,6 +368,7 @@ function make_signal_generator() {
     parameters: [
       {
         label: 'Delay (frames)',
+        shortName: 'Delay',
         name: 'Delay',
         obj: params,
         value: params.Delay,
@@ -272,6 +379,7 @@ function make_signal_generator() {
       },
       {
         label: 'Input Gain (Ki)',
+        shortName: 'Ki',
         name: 'Ki',
         obj: params,
         value: params.Ki,
@@ -301,6 +409,7 @@ function make_signal_generator() {
     parameters: [
       {
         label: 'Output Gain (Ko)',
+        shortName: 'Ko',
         name: 'Ko',
         obj: params,
         value: params.Ko,
@@ -311,6 +420,7 @@ function make_signal_generator() {
       },
       {
         label: 'Slowing Factor (S)',
+        shortName: 'S',
         name: 'S',
         obj: params,
         value: params.S,
@@ -331,6 +441,7 @@ function make_signal_generator() {
     parameters: [
       {
         label: 'Feedback Gain (Kf)',
+        shortName: 'Kf',
         name: 'Kf',
         obj: params,
         value: params.Kf,
@@ -343,54 +454,53 @@ function make_signal_generator() {
   });
 
   // Draw wires with short labels
-  // Reference signal
+  // Reference signal from generator to comparator
   wire_line(c, {
     points: [
-      20, 80,
-      boxes.comparator.x + boxes.comparator.w / 2, 80,
+      boxes.refGen.x + boxes.refGen.w, boxes.refGen.y + boxes.refGen.h / 2,
+      boxes.comparator.x + boxes.comparator.w / 2, boxes.refGen.y + boxes.refGen.h / 2,
       boxes.comparator.x + boxes.comparator.w / 2, boxes.comparator.y
     ],
     arrow: 'down'
   });
-  add_wire_label(c, 100, 75, 'r', 'darkred');
+  add_wire_label(c, 200, boxes.refGen.y + boxes.refGen.h / 2 - 10, 'r', 'darkred');
 
-  // Perceptual signal
+  // Perceptual signal from input to comparator
   wire_line(c, {
     points: [
-      boxes.input.x + boxes.input.w / 2, boxes.input.y + boxes.input.h,
-      boxes.input.x + boxes.input.w / 2, 140,
+      boxes.input.x + boxes.input.w, boxes.input.y + boxes.input.h / 2,
       boxes.comparator.x, boxes.comparator.y + boxes.comparator.h / 2
     ],
     arrow: 'right'
   });
-  add_wire_label(c, boxes.input.x + boxes.input.w / 2 - 10, 135, 'p', 'darkblue');
+  add_wire_label(c, boxes.input.x + boxes.input.w + 20, boxes.input.y + boxes.input.h / 2 - 10, 'p', 'darkblue');
 
-  // Error signal
+  // Error signal from comparator to output
   wire_line(c, {
     points: [
-      boxes.comparator.x + boxes.comparator.w, boxes.comparator.y + boxes.comparator.h / 2,
-      boxes.output.x + boxes.output.w / 2, boxes.comparator.y + boxes.comparator.h / 2,
+      boxes.comparator.x + boxes.comparator.w / 2, boxes.comparator.y + boxes.comparator.h,
+      boxes.comparator.x + boxes.comparator.w / 2, (boxes.comparator.y + boxes.comparator.h + boxes.output.y) / 2,
+      boxes.output.x + boxes.output.w / 2, (boxes.comparator.y + boxes.comparator.h + boxes.output.y) / 2,
       boxes.output.x + boxes.output.w / 2, boxes.output.y
     ],
     arrow: 'down'
   });
-  add_wire_label(c, boxes.output.x + boxes.output.w / 2 + 10, boxes.comparator.y + boxes.comparator.h / 2 - 5, 'e', 'orange');
+  add_wire_label(c, boxes.output.x + boxes.output.w / 2 + 15, (boxes.comparator.y + boxes.comparator.h + boxes.output.y) / 2 - 5, 'e', 'orange');
 
-  // Output quantity
+  // Output quantity from output to feedback
   wire_line(c, {
     points: [
       boxes.output.x + boxes.output.w / 2, boxes.output.y + boxes.output.h,
-      boxes.output.x + boxes.output.w / 2, 170,
-      boxes.feedback.x + boxes.feedback.w, 170,
+      boxes.output.x + boxes.output.w / 2, boxes.feedback.y + boxes.feedback.h / 2,
       boxes.feedback.x + boxes.feedback.w, boxes.feedback.y + boxes.feedback.h / 2
     ],
     arrow: 'left'
   });
-  add_wire_label(c, boxes.output.x + boxes.output.w / 2 + 15, 165, 'qo', 'green');
+  add_wire_label(c, boxes.output.x + boxes.output.w / 2 + 15, boxes.feedback.y + boxes.feedback.h / 2 - 10, 'qo', 'green');
 
-  // Feedback quantity + disturbance = input quantity
+  // Summing junction below input
   var sumX = boxes.input.x + boxes.input.w / 2;
-  var sumY = 300;
+  var sumY = boxes.input.y + boxes.input.h + 40;
 
   // Draw summing circle
   c.circle(sumX, sumY, 15).attr({
@@ -401,7 +511,7 @@ function make_signal_generator() {
   add_wire_label(c, sumX - 20, sumY - 5, '+', 'black');
   add_wire_label(c, sumX + 20, sumY - 5, '+', 'black');
 
-  // Feedback to sum
+  // Feedback quantity from feedback to sum
   wire_line(c, {
     points: [
       boxes.feedback.x, boxes.feedback.y + boxes.feedback.h / 2,
@@ -410,19 +520,20 @@ function make_signal_generator() {
     ],
     arrow: 'down'
   });
-  add_wire_label(c, sumX - 30, boxes.feedback.y + boxes.feedback.h / 2 + 15, 'qf', 'darkgreen');
+  add_wire_label(c, sumX - 35, sumY + 15, 'qf', 'darkgreen');
 
-  // Disturbance to sum
+  // Disturbance from generator to sum
   wire_line(c, {
     points: [
-      20, sumY,
-      sumX - 15, sumY
+      boxes.distGen.x + boxes.distGen.w, boxes.distGen.y + boxes.distGen.h / 2,
+      sumX + 15, boxes.distGen.y + boxes.distGen.h / 2,
+      sumX + 15, sumY
     ],
-    arrow: 'right'
+    arrow: 'down'
   });
-  add_wire_label(c, 50, sumY - 10, 'd', 'red');
+  add_wire_label(c, sumX + 35, sumY + 15, 'd', 'red');
 
-  // Sum to input
+  // Input quantity from sum to input
   wire_line(c, {
     points: [
       sumX, sumY - 15,
@@ -430,7 +541,7 @@ function make_signal_generator() {
     ],
     arrow: 'up'
   });
-  add_wire_label(c, sumX + 15, sumY - 50, 'qi', 'black');
+  add_wire_label(c, sumX - 15, (sumY + boxes.input.y + boxes.input.h) / 2, 'qi', 'black');
 
   // Add +/- signs to comparator
   c.text(boxes.comparator.x + boxes.comparator.w / 2 - 5, boxes.comparator.y - 10, '+').attr({
